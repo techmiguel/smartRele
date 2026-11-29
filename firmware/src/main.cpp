@@ -1,11 +1,12 @@
 // SmartRele · rele-esp12f — firmware v1
 //
-// The relay is controlled over Wi-Fi only: on/off, state-change timer, cyclic ON/OFF
-// routine and weekly schedules. Web interface and REST API on port 80.
+// On/off, state-change timer, cyclic ON/OFF routine and weekly schedules. Web interface and REST API on port 80
+// over Wi-Fi, and (since v1.4) control and firmware updates from a LoadPilot master over ESP-NOW.
 
 #include <Arduino.h>
 
 #include "board.h"
+#include "espnow_link.h"
 #include "network.h"
 #include "relay.h"
 #include "scheduler.h"
@@ -27,6 +28,7 @@ void setup() {
 
   relay::begin();
   network::begin();
+  espnow::begin();
   scheduler::begin();
   web::begin();
   Serial.printf("[sys] ready: http://%s.local/\n", network::hostname().c_str());
@@ -34,6 +36,7 @@ void setup() {
 
 void loop() {
   network::loop();
+  espnow::loop();
   web::loop();
   relay::loop();
   scheduler::loop();

@@ -189,7 +189,7 @@ These explicit options are needed because the plot settings stored in the board 
 
 ## Firmware
 
-The [`firmware/`](firmware/) folder holds the board's own firmware (PlatformIO, Arduino core for ESP8266). In this version the relay is controlled over Wi-Fi only, from a built-in web page or a JSON REST API:
+The [`firmware/`](firmware/) folder holds the board's own firmware (PlatformIO, Arduino core for ESP8266). The relay is controlled over Wi-Fi, from a built-in web page or a JSON REST API, and since v1.4 also by a [LoadPilot](https://github.com/techmiguel/loadpilot) master over ESP-NOW (no router needed, firmware updates included):
 
 - manual on / off;
 - state-change timer (turn on, off or toggle after 1 s – 7 days);
