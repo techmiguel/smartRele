@@ -154,7 +154,7 @@ function render(){
  const c=tt||ct;$('chip').classList.toggle('show',!!c);$('chipt').textContent=c;$('chipi').setAttribute('href',tt?'#i-tm':'#i-cy');
  $('tmsub').textContent=tt||'Elige el tiempo y qué hacer al terminar';$('tcancel').style.display=tt?'block':'none';
  $('cysub').textContent=ct||'Empieza encendido y se repite sin fin';$('cstop').style.display=ct?'block':'none';
- $('wst').textContent=st.wifi.connected?'Conectado a '+st.wifi.ssid+' · '+st.wifi.ip:'Sin red · punto de acceso '+st.wifi.apSsid;
+ $('wst').textContent=(st.wifi.connected?'Conectado a '+st.wifi.ssid+' · '+st.wifi.ip:st.wifi.ap?'Sin red · punto de acceso '+st.wifi.apSsid:'Sin red')+(st.espnow&&st.espnow.managed?' · controlado por LoadPilot (ESP-NOW)':'');
  $('fw').textContent='Firmware '+st.sys.fw+' · '+st.host+'.local';
 }
 async function refresh(){
