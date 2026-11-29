@@ -2,6 +2,11 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [firmware 1.4.1] — 2026-11-29
+
+### Changed
+- Shared ESP-NOW library synced with LoadPilot 0.3.1: SHA-256 table in flash (256 B less RAM). Same protocol and behaviour; installing it is optional.
+
 ## [firmware 1.4.0] — 2026-11-29
 
 ### Added
