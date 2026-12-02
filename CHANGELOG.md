@@ -2,6 +2,25 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [firmware 1.4.1] — 2026-11-29
+
+### Changed
+- Shared ESP-NOW library synced with LoadPilot 0.3.1: SHA-256 table in flash (256 B less RAM). Same protocol and behaviour; installing it is optional.
+
+## [firmware 1.4.0] — 2026-11-29
+
+### Added
+- **ESP-NOW link with a LoadPilot master**: on/off, cyclic routine and "on for a time" commands, and status, with or without a router. Packets are authenticated with the admin password (HMAC-SHA256 with one-time nonces, so recorded packets cannot be replayed), and a command repeated after a lost reply is not run twice. Pairing is automatic by host name, name or IP; the relay looks for the master on every channel when it stops hearing it. Protocol shared with LoadPilot in `firmware/lib/lplink/` (a checked copy).
+- **Firmware updates from LoadPilot over ESP-NOW**, installed only if size, SHA-256, ESP8266 image header and the `SMARTRELE-FW:esp12f:<version>` mark match; otherwise the image is discarded.
+- Short press on SW1 (1–3 s): access point open for 10 minutes.
+- `GET /api/status`: `espnow` section and `wifi.retrying` / `wifi.channel`. The web page says when LoadPilot controls the relay.
+- `pio test -e native`: tests of the shared protocol copy (including that it was not edited here).
+
+### Changed
+- Without the network for a minute, the station stops searching in a loop (it would deafen ESP-NOW): it listens on the router's channel once a minute and does a full attempt every 10 minutes.
+- The access point opens only when nobody manages the relay (no network configured, or no network and no master heard for 5 minutes), and always on the current channel.
+- Modem sleep stays off (ESP-NOW hears nothing while the modem sleeps).
+
 ## [enclosure] — 2026-11-15
 
 ### Fixed
