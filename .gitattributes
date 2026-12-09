@@ -11,3 +11,6 @@
 # Generated manufacturing outputs: excluded from language statistics
 fabricacion/** linguist-generated
 3dmodels/**    linguist-vendored
+
+# Shared ESP-NOW library: byte-identical to LoadPilot (test_lplink hashes it), never CRLF
+firmware/lib/lplink/** text eol=lf

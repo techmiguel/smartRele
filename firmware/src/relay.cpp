@@ -1,9 +1,14 @@
 #include "relay.h"
 
+#include "Guard.h"
 #include "board.h"
+#include "mains.h"
 
 namespace {
-bool state = false;
+guard::Guard* g = nullptr;  // the only path to the pin: it may defer a close, never skip a protection
+bool state = false;         // requested state (the guard decides the contact)
+bool pin = false;
+uint32_t seenLosses = 0;
 const char* source = "boot";
 uint32_t changedAt = 0;
 
@@ -22,13 +27,15 @@ uint32_t remainingSec(uint32_t deadline) {
   return ms <= 0 ? 0 : (static_cast<uint32_t>(ms) + 999) / 1000;
 }
 
+// Manual commands (web) are urgent; the rest (timer, routine, schedules, LoadPilot, boot) are automatic.
+bool automaticSource(const char* src) { return strcmp(src, "manual") != 0; }
+
 void write(bool on, const char* src) {
   if (on != state) {
     state = on;
-    digitalWrite(PIN_RELAY, on ? HIGH : LOW);
-    changedAt = millis();
-    Serial.printf("[relay] %s (%s)\n", on ? "ON" : "OFF", src);
+    Serial.printf("[relay] request %s (%s)\n", on ? "ON" : "OFF", src);
   }
+  g->command(millis(), on, automaticSource(src), !automaticSource(src));
   source = src;
   // The state is not saved during the cyclic routine: it would switch every few seconds and
   // wear out the flash; after a power loss the routine resumes from the ON phase.
@@ -53,6 +60,9 @@ void begin() {
   digitalWrite(PIN_RELAY, LOW);
   pinMode(PIN_RELAY, OUTPUT);
   changedAt = millis();
+  static guard::Guard instance(millis());
+  g = &instance;
+  mains::begin();
 
   if (settings.cycle.enabled && settings.cycle.onSec >= CYCLE_MIN_SEC &&
       settings.cycle.offSec >= CYCLE_MIN_SEC) {
@@ -72,6 +82,21 @@ void begin() {
 }
 
 void loop() {
+  const uint32_t now = millis();
+  if (mains::losses() != seenLosses) {  // even if it is already back: the compressor stopped
+    seenLosses = mains::losses();
+    g->supplyLoss(now);
+    Serial.println(F("[relay] mains lost: open, start-up delay restarted"));
+  }
+  // No current sensor on this board: amps 0, so the stall, overload and weld checks never fire and a soft off
+  // opens at once. Volts: nominal while the mains is present, 0 when lost (opens and holds via the window).
+  g->update(now, guard::Meas{true, mains::present() ? 120.0f : 0.0f, 0.0f});
+  if (g->relayOn() != pin) {
+    pin = g->relayOn();
+    digitalWrite(PIN_RELAY, pin ? HIGH : LOW);
+    changedAt = now;
+    Serial.printf("[relay] contact %s\n", pin ? "CLOSED" : "OPEN");
+  }
   if (timerOn && reached(timerDeadline)) {
     timerOn = false;
     bool target = timerAct == RelayAction::Toggle ? !state : timerAct == RelayAction::On;
@@ -80,7 +105,9 @@ void loop() {
   if (cycleOn && reached(cycleDeadline)) beginPhase(!state);
 }
 
-bool isOn() { return state; }
+bool isOn() { return pin; }
+bool intent() { return state; }
+const guard::Guard& guardState() { return *g; }
 const char* lastSource() { return source; }
 uint32_t secondsSinceChange() { return (millis() - changedAt) / 1000; }
 

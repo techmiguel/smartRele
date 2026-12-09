@@ -15,3 +15,7 @@ constexpr uint8_t PIN_WIFI_LED = 4;  // active high
 // At run time it is only used to erase the Wi-Fi settings (long press);
 // it does not control the relay in this version.
 constexpr uint8_t PIN_BUTTON = 0;  // active low
+
+// GPIO14 <- U3 optocoupler (v3.2): low while the mains is in its positive half-cycle, R12 10 kΩ pull-up to 3.3 V.
+// Not fitted on v3.1 boards (the pin then stays high and mains.cpp treats the sensor as absent).
+constexpr uint8_t PIN_MAINS = 14;

@@ -2,6 +2,28 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [v3.2] — 2026-12-09
+
+Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The power path, the clearances and the enclosure are unchanged.
+
+### Added
+- **Mains-loss sensor**: U3 EL817 optocoupler fed from L_F through R10 + R11 (2 × 47 kΩ 2512, 1 W 200 V) to N, with D4 (1N4148W) antiparallel to its LED; the transistor pulls GPIO14 low once per positive half-cycle (R12 10 kΩ to 3.3 V). If no pulse arrives for 40 ms, the firmware drops the relay and restarts the 5 min start-up delay. This covers short cuts that the HLK-PM01 rides through without resetting the ESP-12F, after which the compressor would otherwise restart against head pressure and stall. About 2 mA peak and 93 mW per resistor at 132 VAC.
+- The five parts sit on the **bottom side** under PS1: on the top side there is only a 4.75 mm band between F1/RV1 and L_OUT, which cannot hold them with the board's own rules. They keep all of them: 4 mm mains to low voltage (measured minimum 5.06 mm) and 2 mm between mains nets (2.81 mm). The only exception is a custom DRC rule for OPTO_A–N (U3 pins 1–2, 0.76 mm apart): the LED and D4 clamp that pair to 1.2 V or less. Assembly at JLCPCB becomes two-sided (extra cost for the second side); B.Paste is now part of the Gerber set.
+
+### Not included
+- **RC snubber across the contact**: no X2 SMD capacitor was found at JLCPCB, and the 10 × 4 mm THT one does not fit inside the L_OUT loop. The G5RL-1A-E-HR is UL-rated for a 1/2 HP motor at 120 VAC without it.
+
+## [firmware 1.5.0] — 2026-12-09
+
+### Added
+- **Compressor guard** (`lib/guard`, shared with the v5 firmware; native tests): every command goes through it. 5 min minimum off time, 5 min delay after boot or a mains cut, 2 min minimum on time for automatic commands, at most 6 starts per hour. A start is delayed, not lost.
+- Mains-loss detection on GPIO14 (v3.2 boards): relay released within 40 ms from a 10 ms timer interrupt, independent of the main loop. On v3.1 boards the sensor stays "absent" and the rest of the guard still applies.
+- `GET /api/status`: `relay.intent`, `relay.hold`, `relay.alarms`, `relay.operations` and a `mains` section. The web page shows why the relay is waiting.
+
+### Changed
+- Cyclic routine: each phase is at least 5 min (it was 5 s).
+- `relay.on` is the contact state; the requested state is `relay.intent`.
+
 ## [firmware 1.4.1] — 2026-11-29
 
 ### Changed

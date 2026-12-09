@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.3.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.5.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.
@@ -16,6 +16,7 @@ Push button SW1 does not control the relay in this version: it only erases the W
 | GPIO5 | Relay K1 (through Q1) and red LED D2 | High |
 | GPIO4 | Blue LED D3 (Wi-Fi status) | High |
 | GPIO0 | Push button SW1 (R3 to 3.3 V) | Low |
+| GPIO14 | Mains sensor U3 (EL817, R12 to 3.3 V), v3.2 boards only | Low on each positive half-cycle |
 
 Pins checked against the schematic netlist. R7 (10 kΩ to GND) keeps the relay open while GPIO5 is high-impedance (reset, boot and flashing); the firmware also drives the pin low as its very first instruction.
 
@@ -118,6 +119,23 @@ The red LED (D2) is wired in parallel with the relay driver: lit = relay closed.
 
 ## Behaviour
 
+### Compressor protection (v1.5)
+
+Every command goes through a compressor guard (`lib/guard`, tested with `pio test -e native`). It can delay a start, never skip a protection, and it keeps the last request: the relay closes as soon as every condition holds.
+
+| Rule | Value |
+|---|---|
+| Minimum off time after any stop | 5 min |
+| Delay after boot or after a mains cut | 5 min |
+| Minimum on time (automatic commands: timer, routine, schedules, LoadPilot) | 2 min |
+| Starts per hour | 6 at most |
+| Mains cut (v3.2 board) | relay released within 40 ms, then the 5 min delay restarts |
+
+Manual commands from the web page or the API open the relay at once; switching on still waits for the rules above. The web page shows "Esperando · …" with the reason while a start is pending, and `GET /api/status` reports it in `relay.intent` (requested state), `relay.on` (contact), `relay.hold`, `relay.alarms` and `relay.operations`, plus `mains.sensed`, `mains.present` and `mains.losses`.
+
+The mains sensor exists only on v3.2 boards. On a v3.1 board GPIO14 never toggles, `mains.sensed` stays `false` and the cut detection is off: a cut that resets the ESP still gets the 5 min boot delay, but a short cut that the HLK-PM01 rides through restarts the compressor at once. The board has no current sensor, so stall, overload and welded-contact protection are not available.
+
+
 ### Priorities between automations
 
 | Command | Cyclic routine | Timer |
@@ -153,10 +171,10 @@ The timer does **not** survive a restart. Schedules, the cyclic routine and the 
 | Parameter | Range |
 |---|---|
 | Timer | 1 s – 7 days |
-| Cyclic routine phase | 5 s – 24 h |
+| Cyclic routine phase | 5 min – 24 h (compressor minimum off time) |
 | Schedules | 16 |
 
-The 5 s minimum per phase prevents absurdly fast switching, but it is not enough for the relay to last: the Omron datasheet guarantees **50,000–100,000 electrical operations** at rated load (depending on the model). A 5 s ON / 5 s OFF routine makes 360 operations per hour and would use up 50,000 in less than a week; a 10 min ON / 50 min OFF routine would take more than five years. Choose phases as long as the application allows.
+The 5 min minimum per phase protects the compressor (before v1.5 it was 5 s). The relay also wears: the Omron datasheet guarantees **50,000–100,000 electrical operations** at rated load (depending on the model). A 5 min ON / 5 min OFF routine makes 6 operations per hour and would use up 50,000 in about a year; a 10 min ON / 50 min OFF routine would take more than five years. Choose phases as long as the application allows.
 
 ## LoadPilot master over ESP-NOW (v1.4)
 
