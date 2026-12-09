@@ -12,7 +12,9 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 
 ### Pre-order review
 - The low-voltage copper pours keep 4.5 mm from mains copper (new custom rule, pours only). KiCad had filled the B.Cu GND pour at exactly 4.00 mm from R11, so etching tolerance could take the gap below the 4 mm rule. Measured gap is now 4.40 mm; tracks and pads keep the 4 mm rule.
-- R10 and R11 moved 0.5 mm in X (CPL updated).
+- R10 and R11 moved 0.5 mm in X (CPL updated). The L_F via moved 0.7 mm away from R10 pad 1: after that move its drill sat inside the pad opening, where solder would wick into the hole.
+- CPL: bottom-side rotations converted with `(180 − KiCad angle) mod 360` (U3 0 → 180); to be confirmed in the JLCPCB viewer. U3 gets a pin-1 dot on B.SilkS.
+- K1 footprint description synced with the schematic (parity check clean).
 - Verification files: pin map for U3, D4 and GPIO14; the 4 mm mains barrier and the JLCPCB profile declared in `requirements.yaml`; the intentional choices (bottom-side sensor, OPTO_A–N rule, no fiducials or test points) recorded in `design_intent.md`. The kicad-verify gate passes with 0 failures.
 
 ### Not included
@@ -27,6 +29,7 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 
 ### Changed
 - Cyclic routine: each phase is at least 5 min (it was 5 s).
+- GPIO14 uses the internal pull-up, so on v3.1 boards (no R12) a floating pin cannot fake mains pulses. The loss check reads the last-edge time once, so an edge arriving during the check cannot cause a false mains loss.
 - `relay.on` is the contact state; the requested state is `relay.intent`.
 
 ## [firmware 1.4.1] — 2026-11-29

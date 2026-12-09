@@ -18,7 +18,8 @@ IRAM_ATTR void onEdge() {
 
 void check() {
   if (edges < 3) return;  // not sensed yet (or a v3.1 board)
-  bool gone = millis() - lastEdgeMs > mains::LOSS_MS;
+  uint32_t last = lastEdgeMs;  // read once: the edge interrupt can update it at any time
+  bool gone = (int32_t)(millis() - last) > (int32_t)mains::LOSS_MS;
   if (gone && !lost) {
     digitalWrite(PIN_RELAY, LOW);  // the guard sees it on the next loop(); do not wait for it
     lossCount = lossCount + 1;
@@ -30,7 +31,7 @@ void check() {
 namespace mains {
 
 void begin() {
-  pinMode(PIN_MAINS, INPUT);  // R12 10 kΩ pull-up on the board (v3.2)
+  pinMode(PIN_MAINS, INPUT_PULLUP);  // R12 10 kΩ on v3.2; the internal pull-up keeps GPIO14 quiet on v3.1 boards
   attachInterrupt(digitalPinToInterrupt(PIN_MAINS), onEdge, FALLING);
   tick.attach_ms(10, check);
 }

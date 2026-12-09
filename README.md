@@ -149,9 +149,9 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
    - the J1 wire entry faces the board edge;
    - J3 pin 1 lands on the square pad (GND);
    - every BOM line has a part selected;
-   - on the bottom side, U3 pin 1 (dot) is next to D4 and R11, D4's cathode band faces U3 pin 1, and R10/R11 sit on their pads (bottom-side rotations from KiCad are not yet checked in the JLCPCB viewer).
+   - on the bottom side, U3 pin 1 (dot) is on the pad next to D4 and R11, and D4's cathode band is on the pad towards U3 pin 1. JLCPCB does not document how it reads bottom-side rotations: the CPL uses the common `(180 − KiCad angle) mod 360` conversion (U3 180, D4 90), never yet checked in the viewer. If U3 or D4 looks turned, fix its rotation in the viewer (U3: 0 or 180; D4: 90 or 270). Also tick **Confirm Parts Placement** so a JLCPCB engineer checks it before production.
 
-THT parts are wave-soldered. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts.
+JLCPCB solders the THT parts selectively or by hand, because the bottom side carries SMD parts; the closest one, U3, is 3.7 mm from the PS1 pins. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts.
 
 ### Power and THT components
 
