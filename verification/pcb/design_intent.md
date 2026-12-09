@@ -13,6 +13,7 @@ Read by the independent reviewer. Facts the schematic cannot show; keep it short
   - Footprints differ from the KiCad library on purpose: J1 drill Ø1.5 mm and RV1 drill Ø1.0 mm (actual lead sizes), custom 3D models for F1, SW1/SW2 and K1. K1 uses the G2RL-1A-E footprint, whose hole pattern equals the G5RL-1A-E datasheet.
   - Mains ↔ low-voltage clearance is a 4 mm custom DRC rule (rele-esp12f.kicad_dru); GND pours are clipped by a polygon away from mains copper.
   - v3.2 mains sensor (U3, R10, R11, D4, R12) sits on the bottom side because the top side has no room for it with the 4 mm / 2 mm rules. A custom rule allows 0.5 mm between /OPTO_A and /N only: U3 pins 1-2 are 0.76 mm apart by package, and the LED plus D4 clamp that pair to <= 1.2 V.
+  - v3.2 contact snubber: C10 (X2 film) is THT on the top side because JLCPCB stocks no SMD X2 capacitor; R13 sits on the bottom side under it. The board grew 5 mm (66.5 x 54 mm) to fit them; J1 moved with the bottom edge. The load terminal leaks about 4.5 mA through the snubber with the relay open, by design.
   - Low-voltage pours keep 4.5 mm from mains (custom rule), 0.5 mm more than tracks, so etching tolerance never eats into the 4 mm.
   - No fiducials and no test points: coarse-pitch parts only (finest pad 0.6 mm); JLCPCB aligns on pads. Bring-up is done on the J3 pins.
   - J3 carries 5 V (not 3.3 V) so the adapter supplies the ESP-12F through the LDO.
