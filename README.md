@@ -44,7 +44,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T500mA time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
-- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber (R13 100 Ω + C10 100 nF X2) across the relay contact reduces the arc when the compressor is switched off.
+- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber (R13 100 Ω + C10 100 nF X2) across the relay contact reduces the arc when the compressor is switched off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
 - **Indicators** for relay (red) and Wi-Fi (blue); user/boot (GPIO0) and reset push buttons.
 - **Programming** through a 2×3 header powered at 5 V; OTA updates afterwards.
 - **Complete manufacturing package**: Gerbers, drill files, BOM and CPL ready for JLCPCB, with 3D models for every part.
@@ -61,7 +61,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 | Regulator | AMS1117-3.3 |
 | Microcontroller | ESP8266 (ESP-12F module), Wi-Fi 802.11 b/g/n |
 | Protection | F1 T500mA 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
-| PCB | 66.5 × 54 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna |
+| PCB | 66.5 × 54 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna; 3 isolation slots (1 mm, routed) |
 | Assembly | Two-sided: 32 components on top, 5 SMD on the bottom (mains sensor, v3.2); all factory-assembled |
 | Mounting holes | 2 × M2 (MH1, MH2), in the low-voltage zone |
 
@@ -151,7 +151,7 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
    - every BOM line has a part selected;
    - on the bottom side, U3 pin 1 (dot) is on the pad next to D4 and R11, and D4's cathode band is on the pad towards U3 pin 1. JLCPCB does not document how it reads bottom-side rotations: the CPL uses the common `(180 − KiCad angle) mod 360` conversion (U3 180, D4 90), never yet checked in the viewer. If U3 or D4 looks turned, fix its rotation in the viewer (U3: 0 or 180; D4: 90 or 270). Also tick **Confirm Parts Placement** so a JLCPCB engineer checks it before production.
 
-JLCPCB solders the THT parts selectively or by hand, because the bottom side carries SMD parts; the closest one, U3, is 3.7 mm from the PS1 pins. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts.
+JLCPCB solders the THT parts selectively or by hand, because the bottom side carries SMD parts; the closest one, U3, is 3.7 mm from the PS1 pins. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts. The three isolation slots are drawn on Edge.Cuts as 1 mm routed cut-outs.
 
 ### Power and THT components
 

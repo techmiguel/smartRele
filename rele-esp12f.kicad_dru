@@ -11,3 +11,11 @@
 (rule "Low-voltage copper pours keep 0.5 mm margin from mains"
   (constraint clearance (min 4.5mm))
   (condition "A.Type == 'Zone' && A.NetClass != 'MAINS' && B.NetClass == 'MAINS'"))
+# v3.2 isolation slots (1 mm routed, Edge.Cuts) around the output pin and between the K1
+# contact columns lengthen the surface path between the relay input and output.
+(rule "Relay input to output: creepage (slots)"
+  (constraint creepage (min 3mm))
+  (condition "(A.NetName == '/L_IN' && B.NetName == '/L_OUT') || (A.NetName == '/L_OUT' && B.NetName == '/L_IN')"))
+(rule "Mains copper to board edge and slots"
+  (constraint edge_clearance (min 0.5mm))
+  (condition "A.NetClass == 'MAINS'"))
