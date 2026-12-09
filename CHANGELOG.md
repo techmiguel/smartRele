@@ -4,7 +4,7 @@ All notable hardware revisions are documented here, together with the engineerin
 
 ## [v3.2] — 2026-12-09
 
-Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The power path, the clearances and the enclosure are unchanged.
+Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The clearance rules are unchanged; the board grows 5 mm to hold the contact snubber, and the enclosure grows with it.
 
 ### Added
 - **Mains-loss sensor**: U3 EL817 optocoupler fed from L_F through R10 + R11 (2 × 47 kΩ 2512, 1 W 200 V) to N, with D4 (1N4148W) antiparallel to its LED; the transistor pulls GPIO14 low once per positive half-cycle (R12 10 kΩ to 3.3 V). If no pulse arrives for 40 ms, the firmware drops the relay and restarts the 5 min start-up delay. This covers short cuts that the HLK-PM01 rides through without resetting the ESP-12F, after which the compressor would otherwise restart against head pressure and stall. About 2 mA peak and 93 mW per resistor at 132 VAC.
@@ -17,8 +17,8 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - K1 footprint description synced with the schematic (parity check clean).
 - Verification files: pin map for U3, D4 and GPIO14; the 4 mm mains barrier and the JLCPCB profile declared in `requirements.yaml`; the intentional choices (bottom-side sensor, OPTO_A–N rule, no fiducials or test points) recorded in `design_intent.md`. The kicad-verify gate passes with 0 failures.
 
-### Not included
-- **RC snubber across the contact**: no X2 SMD capacitor was found at JLCPCB, and the 10 × 4 mm THT one does not fit inside the L_OUT loop. The G5RL-1A-E-HR is UL-rated for a 1/2 HP motor at 120 VAC without it.
+- **RC snubber across the K1 contact** (L_IN → R13 → SNUB → C10 → L_OUT): R13 100 Ω 2512 1 W (UNI-ROYAL 25121WF1000T4E, C35218; 200 V working, 500 V overload) on the bottom side and C10 100 nF X2 310 VAC film capacitor (KNSCHA MPX104K31B4KN20600, C489100, P 7.5 mm) on the top side. When the contact opens on the compressor's inductive current, C10 takes the current for a moment instead of an arc across the contact, which reduces contact erosion and the radiated noise. JLCPCB has no X2 capacitor in SMD, so C10 is THT. Ratings at 120 VAC 60 Hz: 4.5 mA through the snubber, 2 mW in R13; when the contact closes, C10 discharges through R13 with about 1.7 A peak and 1.4 mJ. **The load terminal is not isolated when the relay is off**: about 4.5 mA leak to the load (harmless for a compressor; a small LED lamp may glow faintly). Disconnect the mains before working on the load. SNUB is in the MAINS netclass: measured 2.05 mm to the other mains nets and 4.5 mm to the low-voltage pours.
+- **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. C10 sits in the freed band between the L_OUT track and K1, R13 under it on the bottom side; N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 97 solids of the assembled PCB: 0 mm³).
 
 ## [firmware 1.5.0] — 2026-12-09
 

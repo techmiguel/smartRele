@@ -641,6 +641,14 @@
       {
         "netclass": "MAINS",
         "pattern": "/OPTO_A"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "SNUB"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/SNUB"
       }
     ]
   },

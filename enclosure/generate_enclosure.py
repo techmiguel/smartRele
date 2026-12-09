@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""3D-printable enclosure for the rele-esp12f board (66.5 x 49 mm, 1.6 mm thick).
+"""3D-printable enclosure for the rele-esp12f board (66.5 x 54 mm, 1.6 mm thick).
 
 Run it inside FreeCAD (Python console), with the repository root as working directory:
     exec(open(r"<path>/enclosure/generate_enclosure.py", encoding="utf-8").read())
@@ -7,9 +7,9 @@ or headless:
     freecadcmd enclosure/generate_enclosure.py
 
 Coordinate system = that of the STEP exported with
-    kicad-cli pcb export step --subst-models --user-origin 100x149mm
+    kicad-cli pcb export step --subst-models --user-origin 100x154mm
 i.e. bottom-left corner of the PCB at (0, 0), X along the 66.5 mm side,
-Y along the 49 mm side (Y_kicad = 149 - Y). PCB bottom face at Z = Z_PCB.
+Y along the 54 mm side (Y_kicad = 154 - Y). PCB bottom face at Z = Z_PCB.
 
 Generated parts:
   Base     box with floor, PCB supports, lid screw bosses, J1 cable entry,
@@ -36,7 +36,7 @@ MIN_STROKE = 0.45   # engraved stroke width on walls; 0.55 on faces printed on t
                     # (elephant's foot narrows the first layers)
 
 # ---------------------------------------------------------------- parameters
-PCB_W, PCB_H, PCB_T = 66.5, 49.0, 1.6
+PCB_W, PCB_H, PCB_T = 66.5, 54.0, 1.6
 CL = 0.3            # PCB-to-wall clearance
 W = 2.4             # wall thickness
 FLOOR = 2.0         # floor thickness
@@ -59,9 +59,9 @@ BOSS_R, BOSS_PILOT, BOSS_DEPTH = 3.3, 2.5, 12.0
 BOSSES = [(-2.2, -2.2), (PCB_W + 2.2, -2.2), (-2.2, PCB_H + 2.2), (PCB_W + 2.2, PCB_H + 2.2)]
 
 # PCB M2 holes (MH1, MH2) and support pillars under the push buttons
-MH = [(51.2, 8.4), (63.9, 2.6)]
-SUPPORTS = [(61.0, 23.8), (57.2, 3.0)]    # pillars under SW1/SW2 (central PCB support)
-LED = [(55.3, 25.0), (48.0, 4.7)]         # D2 (relay), D3 (WiFi)
+MH = [(51.2, 13.4), (63.9, 7.6)]
+SUPPORTS = [(61.0, 28.8), (57.2, 8.0)]    # pillars under SW1/SW2 (central PCB support)
+LED = [(55.3, 30.0), (48.0, 9.7)]         # D2 (relay), D3 (WiFi)
 LED_TOP = Z_PCB + 2.7
 
 # J1 terminal block: cable entries (center measured on the 3D model: 5.1 mm above the
@@ -283,7 +283,7 @@ def make_base():
         x = 6.0 + i * 3.5
         cuts.append(box(x, x + 1.5, cy1 - 0.1, oy1 + 1, 15.0, 23.0))
     for i in range(5):
-        y = 31.0 + i * 3.5
+        y = 36.0 + i * 3.5
         cuts.append(box(cx1 - 0.1, ox1 + 1, y, y + 1.5, 13.0, 22.0))
     # terminal block labels. At a printable size "OUT" is wider than the 5.08 mm pitch
     # allows between N and L, so it sits one row higher with an engraved leader to its hole.
@@ -328,13 +328,13 @@ def make_lid():
     adds.append(skirt)
     # PCB hold-down posts (0.2 mm above the top face), in component-free areas
     inner = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, 0, Z_LID + 0.1)
-    for x, y, d in [(1.2, 17.0, 3.0), (39.0, 48.0, 2.6), (26.0, 2.4, 3.0), (65.6, 28.8, 2.4)]:
+    for x, y, d in [(1.2, 22.0, 3.0), (39.0, 53.0, 2.6), (26.0, 7.4, 3.0), (65.6, 33.8, 2.4)]:
         post = cyl(x, y, d / 2, Z_TOP + 0.2, Z_LID + 0.1).fuse(
             cone(x, y, d / 2, d / 2 + 1.5, Z_LID - 1.5, Z_LID + 0.1))           # reinforced root
         adds.append(post.common(inner))
     # stops above PS1 (top 23.7) and K1 (top 24.3): 0.5 mm clearance
-    adds.append(box(14.0, 24.0, 33.0, 41.0, 23.7 + 0.5, Z_LID + 0.1))
-    adds.append(box(27.0, 35.0, 9.5, 14.0, 24.29 + 0.5, Z_LID + 0.1))
+    adds.append(box(14.0, 24.0, 38.0, 46.0, 23.7 + 0.5, Z_LID + 0.1))
+    adds.append(box(27.0, 35.0, 14.5, 19.0, 24.29 + 0.5, Z_LID + 0.1))
     # light pipes
     for x, y in LED:
         adds.append(cyl(x, y, PIPE_R, LED_TOP + 1.5, Z_LID + 0.1))
