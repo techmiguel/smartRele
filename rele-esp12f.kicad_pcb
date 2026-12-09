@@ -7565,7 +7565,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Relay SPST-NO 16 A 250 VAC, 5 V coil, high inrush current (HR)"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -12236,6 +12236,17 @@
 			)
 		)
 	)
+	(gr_circle
+		(center 124.2 113.27)
+		(end 124.4 113.27)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill yes)
+		(layer "B.SilkS")
+		(uuid "7f5e20de-3121-4a11-8eb8-16e080ef46d7")
+	)
 	(gr_arc
 		(start 100 102)
 		(mid 100.585786 100.585786)
@@ -13571,8 +13582,16 @@
 		(net "/L_F")
 		(uuid "d5219d65-5e70-41e4-bfc6-5d976cd2c9c3")
 	)
+	(segment
+		(start 110.8 118.5)
+		(end 110.1 118.5)
+		(width 1)
+		(layer "F.Cu")
+		(net "/L_F")
+		(uuid "f64824d6-5e89-4447-b4d2-df8f1a922bb8")
+	)
 	(via
-		(at 110.8 118.5)
+		(at 110.1 118.5)
 		(size 1)
 		(drill 0.5)
 		(layers "F.Cu" "B.Cu")
@@ -13580,7 +13599,7 @@
 		(uuid "084535ae-cc36-4fbe-8b82-f8197ffd97ba")
 	)
 	(segment
-		(start 110.8 118.5)
+		(start 110.1 118.5)
 		(end 111.537 118.5)
 		(width 0.5)
 		(layer "B.Cu")
