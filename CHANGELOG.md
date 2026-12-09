@@ -10,6 +10,11 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **Mains-loss sensor**: U3 EL817 optocoupler fed from L_F through R10 + R11 (2 × 47 kΩ 2512, 1 W 200 V) to N, with D4 (1N4148W) antiparallel to its LED; the transistor pulls GPIO14 low once per positive half-cycle (R12 10 kΩ to 3.3 V). If no pulse arrives for 40 ms, the firmware drops the relay and restarts the 5 min start-up delay. This covers short cuts that the HLK-PM01 rides through without resetting the ESP-12F, after which the compressor would otherwise restart against head pressure and stall. About 2 mA peak and 93 mW per resistor at 132 VAC.
 - The five parts sit on the **bottom side** under PS1: on the top side there is only a 4.75 mm band between F1/RV1 and L_OUT, which cannot hold them with the board's own rules. They keep all of them: 4 mm mains to low voltage (measured minimum 5.06 mm) and 2 mm between mains nets (2.81 mm). The only exception is a custom DRC rule for OPTO_A–N (U3 pins 1–2, 0.76 mm apart): the LED and D4 clamp that pair to 1.2 V or less. Assembly at JLCPCB becomes two-sided (extra cost for the second side); B.Paste is now part of the Gerber set.
 
+### Pre-order review
+- The low-voltage copper pours keep 4.5 mm from mains copper (new custom rule, pours only). KiCad had filled the B.Cu GND pour at exactly 4.00 mm from R11, so etching tolerance could take the gap below the 4 mm rule. Measured gap is now 4.40 mm; tracks and pads keep the 4 mm rule.
+- R10 and R11 moved 0.5 mm in X (CPL updated).
+- Verification files: pin map for U3, D4 and GPIO14; the 4 mm mains barrier and the JLCPCB profile declared in `requirements.yaml`; the intentional choices (bottom-side sensor, OPTO_A–N rule, no fiducials or test points) recorded in `design_intent.md`. The kicad-verify gate passes with 0 failures.
+
 ### Not included
 - **RC snubber across the contact**: no X2 SMD capacitor was found at JLCPCB, and the 10 × 4 mm THT one does not fit inside the L_OUT loop. The G5RL-1A-E-HR is UL-rated for a 1/2 HP motor at 120 VAC without it.
 
