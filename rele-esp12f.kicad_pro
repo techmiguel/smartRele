@@ -625,6 +625,22 @@
       {
         "netclass": "PWR",
         "pattern": "/COIL_N"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "OPTO_R"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "OPTO_A"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/OPTO_R"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/OPTO_A"
       }
     ]
   },

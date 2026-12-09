@@ -15,7 +15,7 @@
   <img src="docs/pcb_bottom.png" alt="PCB render, bottom side" width="49%">
 </p>
 
-A 2-layer, **66.5 × 49 mm** board that switches a mains load of up to **10 A** from an ESP-12F. It is powered directly from the mains through an isolated HLK-PM01 supply and integrates input protection (time-lag fuse and varistor), a 16 A Omron G5RL power relay, status indicators and a programming header. All components sit on the top side, and the board is ready to be ordered **fully assembled from JLCPCB** (SMD and THT), with no hand soldering.
+A 2-layer, **66.5 × 49 mm** board that switches a mains load of up to **10 A** from an ESP-12F. It is powered directly from the mains through an isolated HLK-PM01 supply and integrates input protection (time-lag fuse and varistor), a 16 A Omron G5RL power relay, status indicators and a programming header. Since v3.2 it can drive a **refrigerator compressor**: an optocoupler tells the firmware within 40 ms that the mains has dropped, and the firmware never restarts the compressor before 5 minutes. The power components sit on the top side, the five small parts of that mains sensor on the bottom, and the board is ready to be ordered **fully assembled from JLCPCB** (SMD and THT), with no hand soldering.
 
 > [!WARNING]
 > This design operates at **mains voltage**. Assembly, testing and installation must be carried out by qualified people. Read the [Safety](#safety) section before connecting the board.
@@ -44,6 +44,7 @@ A 2-layer, **66.5 × 49 mm** board that switches a mains load of up to **10 A** 
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T500mA time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
+- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules.
 - **Indicators** for relay (red) and Wi-Fi (blue); user/boot (GPIO0) and reset push buttons.
 - **Programming** through a 2×3 header powered at 5 V; OTA updates afterwards.
 - **Complete manufacturing package**: Gerbers, drill files, BOM and CPL ready for JLCPCB, with 3D models for every part.
@@ -59,9 +60,9 @@ A 2-layer, **66.5 × 49 mm** board that switches a mains load of up to **10 A** 
 | On-board supply | HLK-PM01, 5 V / 600 mA, isolated |
 | Regulator | AMS1117-3.3 |
 | Microcontroller | ESP8266 (ESP-12F module), Wi-Fi 802.11 b/g/n |
-| Protection | F1 T500mA 250 V (supply branch) · RV1 07D221K |
+| Protection | F1 T500mA 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
 | PCB | 66.5 × 49 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna |
-| Assembly | Single-sided; 32 components, all factory-assembled |
+| Assembly | Two-sided: 32 components on top, 5 SMD on the bottom (mains sensor, v3.2); all factory-assembled |
 | Mounting holes | 2 × M2 (MH1, MH2), in the low-voltage zone |
 
 The full datasheet, with test conditions and the source of each value, is in [`docs/rele-esp12f_datasheet_user_guide.pdf`](docs/rele-esp12f_datasheet_user_guide.pdf).
@@ -142,12 +143,13 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
 ## Manufacturing and assembly
 
 1. Upload [`fabrication/gerbers_JLCPCB.zip`](fabrication/gerbers_JLCPCB.zip) to JLCPCB (2 layers, 1.6 mm).
-2. Enable **PCB Assembly** (top side) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
+2. Enable **PCB Assembly** (**both sides**: the v3.2 mains sensor U3, R10, R11, R12, D4 is on the bottom) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
 3. Before paying, check in the JLCPCB viewer that:
    - U2 and K1 sit on their pads;
    - the J1 wire entry faces the board edge;
    - J3 pin 1 lands on the square pad (GND);
-   - every BOM line has a part selected.
+   - every BOM line has a part selected;
+   - on the bottom side, U3 pin 1 (dot) is next to D4 and R11, D4's cathode band faces U3 pin 1, and R10/R11 sit on their pads (bottom-side rotations from KiCad are not yet checked in the JLCPCB viewer).
 
 THT parts are wave-soldered. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts.
 
@@ -170,7 +172,7 @@ The full list is in the [BOM](fabrication/BOM_JLCPCB.csv).
 With `kicad-cli` (KiCad 10), from the repository root:
 
 ```bash
-kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,F.Paste,Edge.Cuts -o fabrication/gerbers/ rele-esp12f.kicad_pcb
+kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,F.Paste,B.Paste,Edge.Cuts -o fabrication/gerbers/ rele-esp12f.kicad_pcb
 ```
 
 ```bash
@@ -185,7 +187,7 @@ kicad-cli pcb render --side top -w 1592 -h 904 --background opaque --quality bas
 kicad-cli pcb render --side bottom -w 1592 -h 904 --background opaque --quality basic --zoom 0.9954 -o docs/pcb_bottom.png rele-esp12f.kicad_pcb
 ```
 
-These explicit options are needed because the plot settings stored in the board produce `.gbr` extensions and an unnecessary B.Paste layer. The ZIP contains the 11 files in `fabrication/gerbers/` plus `CPL_JLCPCB.csv`.
+These explicit options are needed because the plot settings stored in the board produce `.gbr` extensions. Since v3.2 B.Paste is needed (bottom-side parts). The ZIP contains the 12 files in `fabrication/gerbers/` plus `CPL_JLCPCB.csv`.
 
 ## Firmware
 
