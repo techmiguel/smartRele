@@ -8,3 +8,6 @@
 (rule "Opto LED anode to N (U3 pins 1-2, D4): at most 1.2 V between them"
   (constraint clearance (min 0.5mm))
   (condition "(A.NetName == '/OPTO_A' && B.NetName == '/N') || (A.NetName == '/N' && B.NetName == '/OPTO_A')"))
+(rule "Low-voltage copper pours keep 0.5 mm margin from mains"
+  (constraint clearance (min 4.5mm))
+  (condition "A.Type == 'Zone' && A.NetClass != 'MAINS' && B.NetClass == 'MAINS'"))
