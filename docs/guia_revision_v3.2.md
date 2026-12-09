@@ -160,6 +160,26 @@ Cada bloque tiene cuatro partes:
 - Resalta la red SNUB: debe unir solo C10 pad 1 y R13 (por la cara inferior).
 - Mide con la regla de C10 pad 1 (SNUB) a la pista L_OUT: unos 2,05 mm.
 
+### Ranuras de aislamiento entre entrada y salida (nuevo en v3.2)
+
+**Qué mirar** (capa Edge.Cuts)
+- Dos ranuras de 1 mm a los lados del pin OUT de J1: X 105,9 (N | OUT) y X 110,8 (OUT | L), de Y ≈ 141–152,6.
+- Una entre las dos columnas de contactos de K1, X 121, de Y 130,2 a 146,9: a un lado NO (L_OUT), al otro COM (L_IN).
+
+**Decisiones**
+- **Por qué ranuras:** la distancia que cuenta para la fuga superficial (creepage) es el camino por la superficie de la placa. Con polvo, humedad o el hollín que deja el arco del relé, esa superficie puede llegar a conducir. Una ranura obliga a que el camino la rodee y lo alarga sin tener que separar las piezas.
+- **Resultado:** entre L_IN y L_OUT el camino más corto pasa de 2,25 mm a 3,0 mm. Ahora lo impone una regla de DRC de creepage (≥ 3 mm). El límite que queda está encima de la ranura de K1, donde pasa la pista L_IN que alimenta F1.
+- Las ranuras no llegan al borde: se dejan 1,4 mm de FR-4 para que la zona de J1 no pierda rigidez al apretar los tornillos.
+- R13 se movió 0,3 mm para que la ranura OUT | L pasara junto a su pad.
+
+**Implicaciones**
+- El snubber sigue uniendo entrada y salida a través de C10 (unos 4,5 mA). Las ranuras mejoran la resistencia a la fuga superficial, pero no convierten el contacto abierto en un aislamiento.
+- La serigrafía de J1 y K1 que cruza las ranuras la recorta el fabricante (avisos silk_edge_clearance).
+
+**Comprueba tú**
+- Activa la vista 3D (`Alt+3`) y mira las ranuras atravesando la placa junto a J1 y bajo K1.
+- Rodea con la regla la ranura de K1, desde la pista L_OUT hasta la pista L_IN: debe dar ≥ 3 mm.
+
 ---
 
 ## Bloque 4. Driver del relé (Q1, D1, R6, R7, D2, R8)

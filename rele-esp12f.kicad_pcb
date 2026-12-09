@@ -11405,7 +11405,7 @@
 	(footprint "Resistor_SMD:R_2512_6332Metric"
 		(layer "B.Cu")
 		(uuid "3b7901f0-2648-4431-99a7-f65adb559f9b")
-		(at 113.4 143.285 90)
+		(at 113.7 143.285 90)
 		(descr "Resistor SMD 2512 (6332 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R13"
@@ -12711,6 +12711,132 @@
 		(layer "Edge.Cuts")
 		(uuid "4d5847d1-2021-4376-b210-3770f3d960d1")
 	)
+	(gr_line
+		(start 105.38 144)
+		(end 105.38 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "dc0be479-db12-46fa-a7a9-2b81b4011158")
+	)
+	(gr_arc
+		(start 105.38 144)
+		(mid 105.88 143.5)
+		(end 106.38 144)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "d3e1d645-9666-40d0-a6eb-2961e4e85a46")
+	)
+	(gr_line
+		(start 106.38 144)
+		(end 106.38 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "118e1d99-a772-4a3e-af9e-1472e6bdd6fe")
+	)
+	(gr_arc
+		(start 106.38 152.1)
+		(mid 105.88 152.6)
+		(end 105.38 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "91118e96-1c7b-4626-9d0d-b44a068adf03")
+	)
+	(gr_line
+		(start 110.3 141.3)
+		(end 110.3 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "7a17b5f4-9e3b-45d3-af3b-00b5025a9a3d")
+	)
+	(gr_arc
+		(start 110.3 141.3)
+		(mid 110.8 140.8)
+		(end 111.3 141.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "7d180cf8-79cf-425c-a8af-e2227c6c21cc")
+	)
+	(gr_line
+		(start 111.3 141.3)
+		(end 111.3 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "6fbaf139-a696-47bd-a83d-f9da94671f88")
+	)
+	(gr_arc
+		(start 111.3 152.1)
+		(mid 110.8 152.6)
+		(end 110.3 152.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "2dda014e-27fc-4905-8113-52b08889dcab")
+	)
+	(gr_line
+		(start 120.525 130.699999)
+		(end 120.525 146.4)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "700ccfb8-a155-4b37-a9ea-20440d9b049e")
+	)
+	(gr_arc
+		(start 120.525 130.699999)
+		(mid 121.025 130.199999)
+		(end 121.525 130.699999)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "fb213018-7e9e-4cf8-b520-ee4b82eede2c")
+	)
+	(gr_line
+		(start 121.525 130.699999)
+		(end 121.525 146.4)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "00254fb0-2835-49c0-9d4d-2b58fc5caa5a")
+	)
+	(gr_arc
+		(start 121.525 146.4)
+		(mid 121.025 146.9)
+		(end 120.525 146.4)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "d6e73802-2c3b-4f91-83c9-f12f942de54f")
+	)
 	(gr_arc
 		(start 157.9 100)
 		(mid 158.607107 100.292893)
@@ -13925,7 +14051,7 @@
 		(uuid "58d57b93-6a65-4e50-8b29-392a74f25c0e")
 	)
 	(segment
-		(start 113.4 146.248)
+		(start 113.7 146.248)
 		(end 113.5 148.8)
 		(width 1)
 		(layer "B.Cu")
@@ -14310,7 +14436,7 @@
 	)
 	(segment
 		(start 114.35 138)
-		(end 113.4 140.322)
+		(end 113.7 140.322)
 		(width 0.8)
 		(layer "B.Cu")
 		(net "/SNUB")
