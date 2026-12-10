@@ -51,7 +51,7 @@ Cada bloque tiene cuatro partes:
 
 **Qué mirar**
 - **J1**, borna de 3 polos con paso de 5,08 mm (X 103, Y 149): N, L_OUT y L_IN. En v3.2 bajó 5 mm con el borde de la placa para dejar sitio al snubber.
-- **F1**, fusible T500 mA (X 117,5, Y 126,6).
+- **F1**, fusible T1A lento (X 117,5, Y 126,6). Es el valor que recomienda Hi-Link para el HLK-PM01 (1 A/250 VAC, lento).
 - **RV1**, varistor 07D221K (X 109, Y 126,6).
 - Red L_IN → F1 → L_F, y red N.
 
@@ -83,7 +83,7 @@ Cada bloque tiene cuatro partes:
 
 **Qué mirar**
 - **PS1**, HLK-PM01 (X 104, Y 109,5): entrada L_F/N, salida +5V/GND.
-- **C1** (470 µF THT), **C2** (22 µF) y **C3** (100 nF) en +5V.
+- **C1** (220 µF THT), **C2** (22 µF) y **C3** (100 nF) en +5V.
 - **U1**, AMS1117-3.3 (X 144, Y 126): de +5V a +3V3.
 - **C4** (22 µF), **C9** (10 µF), **C5** y **C6** (100 nF) en +3V3.
 
@@ -92,7 +92,7 @@ Cada bloque tiene cuatro partes:
   - bobina del relé, 80 mA;
   - ESP-12F, picos de unos 400 mA al calibrar el RF;
   - LEDs, unos pocos mA.
-- **C1 de 470 µF** cubre los picos de transmisión Wi-Fi para que +5V no se hunda. Es electrolítico THT de 105 °C.
+- **C1 de 220 µF** cubre los picos de transmisión Wi-Fi para que +5V no se hunda. Es electrolítico THT de 105 °C. Hi-Link recomienda 100–220 µF a la salida del HLK-PM01; los 470 µF de antes quedaban por encima y podían entorpecer su arranque o su detección de sobrecarga.
 - **AMS1117:** se cae unos 1,1 V, así que 5 V bastan para dar 3,3 V. A 0,3 A medios disipa (5 − 3,3) × 0,3 ≈ 0,5 W, lo que justifica el encapsulado SOT-223 con su pestaña de cobre.
 
 **Implicaciones**
@@ -220,7 +220,7 @@ Cada bloque tiene cuatro partes:
   - **R5**: GPIO15 a GND.
 - **R1/C7** en EN; **R2/C8** en RST.
 - **SW1** (GPIO0) y **SW2** (RST). **J3**, conector 2×3 de programación.
-- **D3** (LED azul) con **R9** (220 Ω), en GPIO4.
+- **D3** (LED azul, Vf 2,6–2,9 V) con **R9** (100 Ω), en GPIO4: 4–7 mA. Con 220 Ω quedaba en 2 mA o menos y podía verse muy tenue.
 
 **Decisiones**
 - **Pines de arranque:** el ESP8266 lee GPIO0, GPIO2 y GPIO15 al arrancar. Para ejecutar desde la flash tienen que estar así: GPIO0 = 1, GPIO2 = 1, GPIO15 = 0. Si alguno está mal, la placa no arranca.
@@ -292,6 +292,9 @@ Cada bloque tiene cuatro partes:
 - No mide tensión: la potencia es aparente, a 120 V nominales. La real del compresor es menor (factor de potencia 0,7–0,9).
 - Escala nominal (±5 %): compárala con una pinza amperimétrica en el banco.
 
+**Cobre del primario**
+- Zonas macizas de L_LINE (pines 1–4, unida al pad L de J1) y L_IN (pines 5–8) en las dos caras, con vías. Allegro da 60 A continuos medidos con 1500 mm² de cobre de 4 oz; aquí hay unos 220 mm² de 1 oz. Basta porque el compresor consume 4–5 A en marcha y el pico de arranque dura menos de 1 s.
+
 **Regla especial**
 - L_LINE ↔ L_IN a 0,2 mm: son los dos extremos del primario, a milivoltios. Los pines 4 y 5 de U4 están a 0,67 mm por el encapsulado.
 
@@ -306,7 +309,7 @@ Cada bloque tiene cuatro partes:
 | Tiempo mínimo encendido | 2 min en las órdenes automáticas | Evita ciclos cortos que calientan el motor y gastan el relé |
 | Máximo de arranques | 6 por hora | Vida del relé (6.000 maniobras UL con motor) y del motor |
 | Detección de corte | Abre el relé en ≤ 40 ms desde un temporizador de 10 ms, sin depender del bucle principal | No rearrancar contra presión |
-| Corriente y potencia (firmware 1.6) | RMS cada 2 s; API `load` y web | Ver el consumo del compresor; la guarda aún no usa la corriente |
+| Corriente (firmware 1.6) | RMS cada 2 s; API `load` y web. Atasco: > 14 A durante 4 s ⇒ abre. Sobrecarga: > 12 A durante 60 s. Contacto soldado: corriente con el relé abierto ⇒ alarma. Apagado automático: espera hasta 15 min a que pare el compresor | Rotor bloqueado sin disparo térmico, sobrecargas y desgaste de contactos. U4 satura a ±20 A, por eso el umbral de atasco es 14 A |
 
 Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de la web ni de LoadPilot, se salta la guarda.
 

@@ -7481,7 +7481,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "470uF 10V"
+		(property "Value" "220uF 10V"
 			(at 168.91 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7535,7 +7535,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C112505"
+		(property "LCSC" "C105293"
 			(at 166.37 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -7546,7 +7546,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERR1AM471E11OT"
+		(property "MPN" "ERR1AM221E07OT"
 			(at 166.37 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -8921,7 +8921,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "T500mA 250V"
+		(property "Value" "T1A 250V"
 			(at 22.352 43.18 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8975,7 +8975,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2762401"
+		(property "LCSC" "C2762403"
 			(at 29.21 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -8986,7 +8986,7 @@
 				)
 			)
 		)
-		(property "MPN" "MTS0500A"
+		(property "MPN" "MTS1100A"
 			(at 29.21 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -10447,7 +10447,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220"
+		(property "Value" "100"
 			(at 133.35 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10490,7 +10490,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22962"
+		(property "LCSC" "C22775"
 			(at 130.81 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -10501,7 +10501,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF2200T5E"
+		(property "MPN" "0603WAF1000T5E"
 			(at 130.81 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -12544,7 +12544,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "10nF"
 			(at 229.235 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12588,7 +12588,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "LCSC" "C57112"
 			(at 228.6 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12599,7 +12599,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB104"
+		(property "MPN" "0603B103K500NT"
 			(at 228.6 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12610,7 +12610,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "FH"
 			(at 228.6 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -15067,7 +15067,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "47nF"
 			(at 213.995 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15111,7 +15111,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "LCSC" "C1622"
 			(at 213.36 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -15122,7 +15122,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB104"
+		(property "MPN" "CL10B473KB8NNNC"
 			(at 213.36 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -15133,7 +15133,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 213.36 88.9 0)
 			(hide yes)
 			(show_name no)

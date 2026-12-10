@@ -130,10 +130,16 @@ Every command goes through a compressor guard (`lib/guard`, tested with `pio tes
 | Minimum on time (automatic commands: timer, routine, schedules, LoadPilot) | 2 min |
 | Starts per hour | 6 at most |
 | Mains cut (v3.2 board) | relay released within 40 ms, then the 5 min delay restarts |
+| Locked rotor (v3.2, U4) | > 14 A for 4 s: open; 3 trips in 1 h lock the relay until a manual reset |
+| Overload (v3.2, U4) | > 12 A for 60 s: open |
+| Welded contact (v3.2, U4) | > 1 A with the relay open for 2 s: alarm |
+| Automatic OFF (v3.2, U4) | waits up to 15 min for the current to drop below 0.5 A (the thermostat stopped the compressor), so the contact opens with no arc |
 
-Manual commands from the web page or the API open the relay at once; switching on still waits for the rules above. The web page shows "Esperando · …" with the reason while a start is pending, and `GET /api/status` reports it in `relay.intent` (requested state), `relay.on` (contact), `relay.hold`, `relay.alarms` and `relay.operations`, plus `mains.sensed`, `mains.present` and `mains.losses`.
+Manual commands from the web page or the API open the relay at once; switching on still waits for the rules above. The web page shows "Esperando · …" with the reason while a start is pending, and `GET /api/status` reports it in `relay.intent` (requested state), `relay.on` (contact), `relay.hold`, `relay.alarms` and `relay.operations`, plus `mains.sensed`, `mains.present` and `mains.losses`, and `load.sensed`, `load.amps`, `load.va` (apparent power at 120 V) and `load.wh` (since boot).
 
-The mains sensor exists only on v3.2 boards. On a v3.1 board GPIO14 never toggles, `mains.sensed` stays `false` and the cut detection is off: a cut that resets the ESP still gets the 5 min boot delay, but a short cut that the HLK-PM01 rides through restarts the compressor at once. The board has no current sensor, so stall, overload and welded-contact protection are not available.
+The current comes from U4 (ACS724, ±20 A): every 2 s the ADC is sampled for 100 ms (4 kS/s) and the RMS of the AC part is taken, so the sensor offset cancels. The scale is nominal (±5 %): check it against a clamp meter. The sensor clips at 20 A, so a locked rotor reads about 15-19 A and the stall level is 14 A. No voltage is measured: power is apparent, at 120 V nominal.
+
+The mains sensor exists only on v3.2 boards. On a v3.1 board GPIO14 never toggles, `mains.sensed` stays `false` and the cut detection is off: a cut that resets the ESP still gets the 5 min boot delay, but a short cut that the HLK-PM01 rides through restarts the compressor at once. A v3.1 board has no current sensor (`load.sensed` is `false`, 0 A), so stall, overload and welded-contact protection are not available there.
 
 
 ### Priorities between automations
