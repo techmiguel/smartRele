@@ -44,7 +44,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T500mA time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
-- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber across the load (R13 100 Ω + C10 100 nF X2, L_OUT–N) reduces the contact arc when the compressor is switched off, with no leakage to the load when the relay is off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
+- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. U4 (ACS724, Hall, 0.85 mΩ, in series with L) measures the load current, and the firmware shows amps and power (at 120 V) on the web page. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber across the load (R13 100 Ω + C10 100 nF X2, L_OUT–N) reduces the contact arc when the compressor is switched off, with no leakage to the load when the relay is off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
 - **Indicators** for relay (red) and Wi-Fi (blue); user/boot (GPIO0) and reset push buttons.
 - **Programming** through a 2×3 header powered at 5 V; OTA updates afterwards.
 - **Complete manufacturing package**: Gerbers, drill files, BOM and CPL ready for JLCPCB, with 3D models for every part.
@@ -61,8 +61,9 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 | Regulator | AMS1117-3.3 |
 | Microcontroller | ESP8266 (ESP-12F module), Wi-Fi 802.11 b/g/n |
 | Protection | F1 T500mA 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
+| Measurement | U4 ACS724 Hall current sensor, ±20 A, 4.8 kVrms isolated (v3.2) |
 | PCB | 66.5 × 54 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna; 3 isolation slots (1 mm, routed) |
-| Assembly | Two-sided: 32 components on top, 5 SMD on the bottom (mains sensor, v3.2); all factory-assembled |
+| Assembly | Two-sided: 32 components on top, 10 SMD on the bottom (mains and current sensors, v3.2); all factory-assembled |
 | Mounting holes | 2 × M2 (MH1, MH2), in the low-voltage zone |
 
 The full datasheet, with test conditions and the source of each value, is in [`docs/rele-esp12f_datasheet_user_guide.pdf`](docs/rele-esp12f_datasheet_user_guide.pdf).
@@ -143,7 +144,7 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
 ## Manufacturing and assembly
 
 1. Upload [`fabrication/gerbers_JLCPCB.zip`](fabrication/gerbers_JLCPCB.zip) to JLCPCB (2 layers, 1.6 mm).
-2. Enable **PCB Assembly** (**both sides**: the v3.2 mains sensor U3, R10, R11, R12, D4 and its filter capacitor C11 are on the bottom) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
+2. Enable **PCB Assembly** (**both sides**: the v3.2 mains sensor U3, R10, R11, R12, D4 and its filter capacitor C11, and the current sensor U4 with C12, C13, R14, R15, are on the bottom) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
 3. Before paying, check in the JLCPCB viewer that:
    - U2 and K1 sit on their pads;
    - the J1 wire entry faces the board edge;

@@ -7,6 +7,7 @@
 
 #include "board.h"
 #include "espnow_link.h"
+#include "load.h"
 #include "network.h"
 #include "relay.h"
 #include "scheduler.h"
@@ -40,4 +41,5 @@ void loop() {
   web::loop();
   relay::loop();
   scheduler::loop();
+  load::loop();
 }
