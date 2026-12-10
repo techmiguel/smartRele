@@ -42,7 +42,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 - **Omron G5RL-1A-E-HR relay** (SPST-NO, 16 A / 250 VAC) with 8 mm coil-to-contact separation (reinforced insulation per the manufacturer).
 - **Strict mains / low-voltage zoning** enforced by custom design rules: 4 mm between mains and low voltage, 2 mm between mains nets. Measured minimum clearance: 4.35 mm.
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
-- **Input protection**: T500mA time-lag fuse (protects the supply) and 07D221K varistor.
+- **Input protection**: T1A time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
 - **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. U4 (ACS724, Hall, 0.85 mΩ, in series with L) measures the load current, and the firmware shows amps and power (at 120 V) on the web page. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber across the load (R13 100 Ω + C10 100 nF X2, L_OUT–N) reduces the contact arc when the compressor is switched off, with no leakage to the load when the relay is off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
 - **Indicators** for relay (red) and Wi-Fi (blue); user/boot (GPIO0) and reset push buttons.
@@ -60,7 +60,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 | On-board supply | HLK-PM01, 5 V / 600 mA, isolated |
 | Regulator | AMS1117-3.3 |
 | Microcontroller | ESP8266 (ESP-12F module), Wi-Fi 802.11 b/g/n |
-| Protection | F1 T500mA 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
+| Protection | F1 T1A 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
 | Measurement | U4 ACS724 Hall current sensor, ±20 A, 4.8 kVrms isolated (v3.2) |
 | PCB | 66.5 × 54 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna; 3 isolation slots (1 mm, routed) |
 | Assembly | Two-sided: 32 components on top, 10 SMD on the bottom (mains and current sensors, v3.2); all factory-assembled |
@@ -160,9 +160,9 @@ JLCPCB solders the THT parts selectively or by hand, because the bottom side car
 |---|---|---|---|
 | PS1 | Hi-Link HLK-PM01 | C209903 | Isolated 5 V supply |
 | K1 | Omron G5RL-1A-E-HR DC5 | C113250 | SPST-NO 16 A; 5 V coil, 80 mA |
-| F1 | Reomax MTS0500A, T500mA 250 V | C2762401 | Time-lag, due to the PS1 inrush current |
+| F1 | Reomax MTS1100A, T1A 250 V | C2762403 | Time-lag, 1 A as Hi-Link recommends for the HLK-PM01 |
 | RV1 | Varistor 07D221K | C49072913 | For 110–120 VAC |
-| C1 | 470 µF 10 V | C112505 | |
+| C1 | 220 µF 10 V (AISHI ERR1AM221E07OT) | C105293 | Inside the 100-220 µF Hi-Link recommends for the HLK-PM01 output |
 | C10 | KNSCHA 100 nF X2 310 VAC, P 7.5 mm | C489100 | Snubber across the load (L_OUT–N), with R13 (100 Ω 2512, C35218). No leakage to the load with the relay off |
 | J1 | KANGNEX WJ500V-5.08-3P | C72334 | 250 V / 18 A |
 | J3 | 2×3 header, 2.54 mm | C65114 | Only used for the first flashing |
@@ -238,7 +238,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 ## Safety
 
 - **110–120 VAC mains.** The 07D221K varistor is rated for that voltage. For 230 VAC it must be replaced (e.g. with a 07D471K). F1 is suitable for both voltages.
-- **The load current does not flow through F1**, which only protects the supply. Install a circuit breaker or fuse of **≤ 10 A** upstream, dedicated to this output. An on-board fuse would not have enough breaking capacity for a mains short circuit.
+- **The load current does not flow through F1**, which only protects the supply. Install a circuit breaker or fuse of **≤ 10 A** upstream, dedicated to this output. For a compressor it must ride through the 35-55 A start: a C-curve breaker (a B curve can trip at 30-50 A) or a North American thermal-magnetic breaker. The same breaker also backs up F1, whose breaking capacity is 35 A, if the supply branch fails short. An on-board fuse would not have enough breaking capacity for a mains short circuit.
 - **Never connect J3 while the board is connected to mains.**
 - Mount the board in an **insulating enclosure**: mains copper is 2 mm from the board edge.
 - Use only **MH1 and MH2** (low-voltage zone) for metal hardware: M2 screws with a head or washer of Ø ≤ 5 mm.

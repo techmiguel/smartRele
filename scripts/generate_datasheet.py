@@ -255,7 +255,7 @@ def block_diagram():
     lbl(g, bar + 3, 231, '≥ 4 mm in copper', 6.0, RED)
 
     box(g, 10, 150, 58, 62, 'J1', ('3P terminal', '5.08 mm', 'N · OUT · L'))
-    box(g, 92, 188, 58, 30, 'F1', ('T500 mA 250 V',))
+    box(g, 92, 188, 58, 30, 'F1', ('T1A 250 V',))
     box(g, 92, 140, 58, 30, 'RV1', ('07D221K',))
     box(g, 166, 168, 96, 52, 'PS1  HLK-PM01', ('isolated AC/DC', '5 V · 0.6 A'))
     box(g, 160, 30, 106, 58, 'K1  G5RL-1A-E-HR', ('NO contact 16 A', 'Coil 5 V · 80 mA'))
@@ -504,7 +504,7 @@ def content(a):
         '<b>2.4 GHz Wi-Fi</b> 802.11 b/g/n with ESP8266EX; compatible with open firmware (Tasmota, ESPHome, Arduino).',
     ]
     feat_r = [
-        '<b>Protection</b>: T500 mA time-lag fuse for the supply, 07D221K varistor, flyback diode on the coil.',
+        '<b>Protection</b>: T1A time-lag fuse for the supply, 07D221K varistor, flyback diode on the coil.',
         '<b>Isolation</b>: ≥ 4 mm in copper between mains and low voltage; 8 mm coil-to-contact in the relay (reinforced insulation).',
         '<b>Full assembly at JLCPCB</b>: 32 parts, single side; 66.5 × 49 mm, 2 layers.',
     ]
@@ -559,7 +559,7 @@ def content(a):
     E(bullets([
         'Mains input 110–120 VAC, 50/60 Hz, with neutral. Estimated self-consumption ≈ 0.6 W idle and ≈ 1.2 W with the relay closed [E].',
         'Switched-line SPST-NO output; 10 A rms resistive as the board limit; Omron G5RL-1A-E-HR relay rated 16 A / 250 VAC, inrush up to 100 A [D].',
-        'Hi-Link HLK-PM01 isolated supply (5 V, 600 mA) protected by a T500 mA fuse and a 140 VAC varistor [F].',
+        'Hi-Link HLK-PM01 isolated supply (5 V, 600 mA) protected by a T1A fuse and a 140 VAC varistor [F].',
         'AMS1117-3.3 regulator and 10 µF + 100 nF decoupling next to the ESP-12F, following the Espressif guidelines.',
         'ESP8266EX: Xtensa L106 CPU at 80/160 MHz, Wi-Fi 802.11 b/g/n, +20 dBm in 802.11b [D].',
         'Safe boot state: the relay stays open during reset and boot (pull-down resistor on the transistor base).',
@@ -674,7 +674,7 @@ def content(a):
         ['Motors, fans, transformers (inductive)', '≤ 3 A', '≤ 360 VA', '[E] The datasheet gives no motor rating for the -HR model. Consider an RC snubber at the load.'],
     ], [3.8, 2.4, 1.6, 6]))
     A(callout('note', 'The load is not protected by F1',
-              'F1 (T500 mA) only protects the PS1 supply. The OUT terminal must be protected upstream by a '
+              'F1 (T1A) only protects the PS1 supply. The OUT terminal must be protected upstream by a '
               'circuit breaker or fuse of <b>10 A maximum</b>. An on-board fuse would not do: its breaking '
               'capacity (tens of amperes) is far below the short-circuit current of a mains outlet.'))
     A(Paragraph('2.5 Mechanical and environmental characteristics', sH2))
@@ -703,7 +703,7 @@ def content(a):
         '<font face="Mono">L_F</font> and N, i.e. <i>after</i> the fuse.'))
     E(bullets([
         '<b>Why RV1 is after F1.</b> Under a sustained overvoltage (e.g. 230 V connected by mistake) the varistor conducts continuously. This way the fuse opens, instead of the varistor overheating with no current limit.',
-        '<b>Why F1 is time-lag (T).</b> The HLK-PM01 draws an inrush current when charging its input capacitor. A 500 mA fast-acting fuse could blow at every power-up.',
+        '<b>Why F1 is time-lag (T).</b> The HLK-PM01 draws an inrush current when charging its input capacitor. A fast-acting fuse could blow at every power-up.',
         '<b>Why the load does not go through F1.</b> The load current (up to 10 A) has nothing to do with the supply current (tens of mA). Its protection belongs to the installation (§2.4).',
     ]))
     A(Paragraph('3.2 Isolated supply and regulation', sH2))
@@ -712,7 +712,7 @@ def content(a):
         '(AMS1117-3.3), which generates the 3.3 V for the ESP-12F.'))
     A(table([
         ['Component', 'Value', 'Function'],
-        ['C1', '470 µF 10 V electrolytic', '5 V energy reservoir: absorbs the current step when the relay closes (80 mA) and the transmit peaks.'],
+        ['C1', '220 µF 10 V electrolytic', '5 V energy reservoir: absorbs the current step when the relay closes (80 mA) and the transmit peaks.'],
         ['C2 · C3', '22 µF X5R 0805 · 100 nF', 'U1 input: stability and fast response.'],
         ['C4 · C6', '22 µF X5R 0805 · 100 nF', 'U1 output. The AMS1117 needs ≥ 22 µF at its output to be stable.'],
         ['C9 · C5', '10 µF X5R 0603 · 100 nF', 'Next to the ESP-12F VCC pin (combination recommended by Espressif). C4 is ~25 mm of trace away and cannot cover the transmit edges.'],
@@ -729,8 +729,8 @@ def content(a):
         ['GPIO15', '/GPIO15', 'R5 10 k to GND', '0', 'Must be 0 to boot from flash or UART.'],
         ['GPIO2', '/GPIO2', 'R4 10 k to 3V3', '1', 'Must be 1.'],
         ['GPIO0', '/GPIO0', 'R3 10 k to 3V3; SW1 to GND; J3-5', '1 (0 with SW1)', '1 = boot from flash; 0 = UART flashing mode.'],
-        ['EN (CH_PD)', '/EN', 'R1 10 k to 3V3; C7 100 nF to GND', '↑ with τ = 1 ms', 'Enables the chip once VCC has settled.'],
-        ['RST', '/RST', 'R2 10 k to 3V3; C8 100 nF; SW2 to GND; J3-6', '↑ with τ = 1 ms', 'External reset; SW2 restarts the module.'],
+        ['EN (CH_PD)', '/EN', 'R1 10 k to 3V3; C7 47 nF to GND', '↑ with τ = 0.47 ms', 'Enables the chip once VCC has settled.'],
+        ['RST', '/RST', 'R2 10 k to 3V3; C8 10 nF; SW2 to GND; J3-6', '↑ with τ = 0.1 ms', 'External reset; SW2 restarts the module.'],
     ], [1.4, 1.4, 3.6, 1.8, 4.6]))
     A(P('The RC delay on EN and RST follows the Espressif power-up sequence: EN and RST must rise '
         'after VDD33 (t<sub>3</sub>, t<sub>5</sub> ≥ 0.1 ms [D]). Without capacitors, a slow ramp of the '
@@ -756,7 +756,7 @@ def content(a):
     A(table([
         ['Ref.', 'Element', 'Connection', 'Logic', 'Notes'],
         ['D2', 'Red "relay" LED', 'GPIO5 → D2 → R8 1 k → GND', 'Active high', 'In parallel with the driver: on = close command issued. ≈ 1.4 mA [E].'],
-        ['D3', 'Blue "Wi-Fi" LED', 'GPIO4 → R9 220 Ω → D3 → GND', 'Active high', 'Meaning defined by the firmware. Current ≈ 1–2 mA, depends on the blue LED V<sub>F</sub> [E].'],
+        ['D3', 'Blue "Wi-Fi" LED', 'GPIO4 → R9 100 Ω → D3 → GND', 'Active high', 'Meaning defined by the firmware. Current ≈ 4–7 mA, depends on the blue LED V<sub>F</sub> [E].'],
         ['SW1', 'TS-1187A push button', 'GPIO0 ↔ GND', 'Active low', 'Local switching in service; held during reset = flashing mode.'],
         ['SW2', 'TS-1187A push button', 'RST ↔ GND', 'Active low', 'Module reset.'],
     ], [0.8, 2.3, 3.6, 1.6, 5]))
@@ -895,17 +895,18 @@ def content(a):
         ['U1', '1', 'AMS1117-3.3, 1 A LDO', 'SOT-223', 'C6186'],
         ['Q1', '1', 'SS8050, NPN', 'SOT-23', 'C2150'],
         ['D1', '1', '1N4148W', 'SOD-123', 'C81598'],
-        ['F1', '1', 'Reomax MTS0500A, T500 mA 250 V, time-lag', 'THT radial', 'C2762401'],
+        ['F1', '1', 'Reomax MTS1100A, T1A 250 V, time-lag', 'THT radial', 'C2762403'],
         ['RV1', '1', 'Varistor 07D221K', 'THT 7 mm disc', 'C49072913'],
         ['J1', '1', 'KANGNEX WJ500V-5.08-3P terminal block, 250 V 18 A', 'THT 5.08 mm', 'C72334'],
         ['J3', '1', 'Header 2×3, 2.54 mm', 'THT', 'C65114'],
-        ['C1', '1', '470 µF 10 V electrolytic', 'THT radial Ø6.3 mm', 'C112505'],
+        ['C1', '1', '220 µF 10 V electrolytic', 'THT radial Ø6.3 mm', 'C105293'],
         ['C2, C4', '2', '22 µF 10 V', '0805', 'C45783'],
         ['C9', '1', '10 µF 10 V X5R (Samsung CL10A106KP8NNNC)', '0603', 'C19702'],
-        ['C3, C5, C6, C7, C8', '5', '100 nF', '0603', 'C14663'],
+        ['C3, C5, C6, C12', '4', '100 nF', '0603', 'C14663'],
+        ['C7', '1', '47 nF', '0603', 'C1622'],
         ['R1–R5, R7', '6', '10 kΩ', '0603', 'C25804'],
         ['R6, R8', '2', '1 kΩ', '0603', 'C21190'],
-        ['R9', '1', '220 Ω', '0603', 'C22962'],
+        ['R9', '1', '100 Ω', '0603', 'C22775'],
         ['D2', '1', 'Red LED (relay)', '0603', 'C2286'],
         ['D3', '1', 'Blue LED (Wi-Fi)', '0603', 'C51933294'],
         ['SW1, SW2', '2', 'XKB TS-1187A push button', 'SMD', 'C318884'],
@@ -1251,8 +1252,8 @@ V_collector at turn-off = 5.0 + V_F(D1) (~0.7 V)  ~ 5.7 V
 '''))
     A(Paragraph('A.4 EN and RST delay', sH2))
     A(code('''
-tau = R1 x C7 = 10 kohm x 100 nF = 1 ms
-t(V = 0.75 x 3.3 V) = -tau x ln(1 - 0.75) = 1.39 ms
+tau = R1 x C7 = 10 kohm x 47 nF = 0.47 ms
+t(V = 0.75 x 3.3 V) = -tau x ln(1 - 0.75) = 0.65 ms   (RST: C8 10 nF, 0.14 ms)
 '''))
     A(Paragraph('A.5 Power trace capacity (IPC-2221, external layer)', sH2))
     A(code('''

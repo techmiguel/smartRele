@@ -2,6 +2,7 @@
 
 #include "Guard.h"
 #include "board.h"
+#include "load.h"
 #include "mains.h"
 
 namespace {
@@ -60,7 +61,13 @@ void begin() {
   digitalWrite(PIN_RELAY, LOW);
   pinMode(PIN_RELAY, OUTPUT);
   changedAt = millis();
-  static guard::Guard instance(millis());
+  // U4 (ACS724, +-20 A) clips the locked-rotor current: a stalled compressor (35-55 A) reads about 15-19 A RMS.
+  // The stall trip is set below that and above the 12 A overload level; the inrush lasts well under 4 s. The
+  // 20 A / 10 s overload level is out of the sensor's reach; 12 A / 60 s still applies.
+  guard::Config cfg;
+  cfg.stallA = 14;
+  cfg.stallMs = 4000;
+  static guard::Guard instance(millis(), cfg);
   g = &instance;
   mains::begin();
 
@@ -88,9 +95,9 @@ void loop() {
     g->supplyLoss(now);
     Serial.println(F("[relay] mains lost: open, start-up delay restarted"));
   }
-  // No current sensor on this board: amps 0, so the stall, overload and weld checks never fire and a soft off
-  // opens at once. Volts: nominal while the mains is present, 0 when lost (opens and holds via the window).
-  g->update(now, guard::Meas{true, mains::present() ? 120.0f : 0.0f, 0.0f});
+  // Amps from U4 (v3.2 boards; 0 on v3.1, where the stall, overload and weld checks never fire and a soft off
+  // opens at once). Volts: nominal while the mains is present, 0 when lost (opens and holds via the window).
+  g->update(now, guard::Meas{true, mains::present() ? 120.0f : 0.0f, load::amps()});
   if (g->relayOn() != pin) {
     pin = g->relayOn();
     digitalWrite(PIN_RELAY, pin ? HIGH : LOW);
