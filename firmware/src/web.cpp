@@ -6,6 +6,7 @@
 #include <ESP8266WiFi.h>
 
 #include "espnow_link.h"
+#include "load.h"
 #include "mains.h"
 #include "network.h"
 #include "relay.h"
@@ -126,6 +127,12 @@ void handleStatus() {
   mn["sensed"] = mains::sensed();  // false on a v3.1 board (no U3): no mains-loss protection
   mn["present"] = mains::present();
   mn["losses"] = mains::losses();
+
+  JsonObject ld = doc["load"].to<JsonObject>();
+  ld["sensed"] = load::sensed();  // false on a v3.1 board (no U4)
+  ld["amps"] = roundf(load::amps() * 100) / 100;
+  ld["va"] = roundf(load::va());   // apparent power at 120 V
+  ld["wh"] = roundf(load::wh() * 10) / 10;  // since boot
 
   JsonObject t = doc["timer"].to<JsonObject>();
   t["active"] = relay::timerActive();

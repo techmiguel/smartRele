@@ -5,7 +5,7 @@ U1: {1: GND, 2: "+3V3", 3: "+5V"}
 Q1: {1: "~.*Q1-B.*", 2: GND, 3: "~/?COIL_N"}
 # U2 ESP-12F (Ai-Thinker ESP-12F datasheet, pinout table): 1 RST, 3 EN, 8 VCC, 15 GND,
 # 5 GPIO14 (mains sensor, v3.2), 16 GPIO15, 17 GPIO2, 18 GPIO0, 19 GPIO4, 20 GPIO5, 21 RXD, 22 TXD; 9-14 internal SPI flash (must stay NC)
-U2: {1: "~/?RST", 3: "~/?EN", 8: "+3V3", 15: GND, 16: "~/?GPIO15", 17: "~/?GPIO2", 18: "~/?GPIO0",
+U2: {1: "~/?RST", 2: "~/?I_SENSE", 3: "~/?EN", 8: "+3V3", 15: GND, 16: "~/?GPIO15", 17: "~/?GPIO2", 18: "~/?GPIO0",
      5: "~/?MAINS_SENSE", 19: "~/?WIFI_LED", 20: "~/?RELAY", 21: "~/?RXD", 22: "~/?TXD",
      9: "~unconnected.*", 10: "~unconnected.*", 11: "~unconnected.*", 12: "~unconnected.*",
      13: "~unconnected.*", 14: "~unconnected.*"}
@@ -19,3 +19,7 @@ D1: {1: "+5V", 2: "~/?COIL_N"}
 U3: {1: "~/?OPTO_A", 2: "~/?N", 3: GND, 4: "~/?MAINS_SENSE"}
 # D4 1N4148W SOD-123: 1 cathode (band) to the LED anode, 2 anode to N (reverse clamp across the U3 LED)
 D4: {1: "~/?OPTO_A", 2: "~/?N"}
+# U4 ACS724KMA, SOIC-16W (Allegro datasheet, docs/datasheets/allegro_acs724kma_C459326.pdf): 1-4 IP+, 5-8 IP-,
+# 10 VCC, 12 VIOUT, 13 FILTER (unused), 11/14 NC (to GND for ESD), 15 GND, 9/16 NC (left open for creepage)
+U4: {1: "~/?L_LINE", 4: "~/?L_LINE", 5: "~/?L_IN", 8: "~/?L_IN", 10: "+5V", 11: GND, 12: "~.*VIOUT.*", 14: GND, 15: GND,
+     9: "~unconnected.*", 16: "~unconnected.*"}

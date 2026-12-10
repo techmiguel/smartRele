@@ -19,3 +19,11 @@
 (rule "Mains copper to board edge and slots"
   (constraint edge_clearance (min 0.5mm))
   (condition "A.NetClass == 'MAINS'"))
+# v3.2 load-current sensor U4: L_LINE (J1 L) and L_IN (K1 side) are the two ends of its
+# 0.85 mOhm primary (a few mV apart), so its IP+ and IP- pins sit 0.67 mm apart.
+(rule "Current sensor primary: L_LINE to L_IN (same potential)"
+  (constraint clearance (min 0.2mm))
+  (condition "(A.NetName == '/L_LINE' && B.NetName == '/L_IN') || (A.NetName == '/L_IN' && B.NetName == '/L_LINE')"))
+(rule "Relay input (J1 side) to output: creepage (slots)"
+  (constraint creepage (min 3mm))
+  (condition "(A.NetName == '/L_LINE' && B.NetName == '/L_OUT') || (A.NetName == '/L_OUT' && B.NetName == '/L_LINE')"))

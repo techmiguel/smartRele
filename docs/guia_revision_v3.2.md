@@ -277,6 +277,26 @@ Cada bloque tiene cuatro partes:
 
 ---
 
+## Bloque 6b. Sensor de corriente de carga (nuevo en v3.2, cara inferior bajo K1)
+
+**Qué mirar**
+- **U4**, ACS724KMATR-20AB-T (X 128,65, Y 147,6), SOIC-16 ancho. Pines 1–4 (IP+) a L_LINE, que viene del borne L de J1; pines 5–8 (IP−) a L_IN, que va a K1 y F1.
+- **C12** 100 nF junto al pin 10 (VCC), **R14** 47k, **R15** 10k y **C13** 10 nF junto al ADC del ESP-12F (X 148–153, Y 110).
+
+**Por qué no molesta a la carga ni al arranque del compresor**
+- Está **en serie** con la fase, pero el primario es una pieza de cobre de 0,85 mΩ: 8,5 mV y 85 mW a 10 A. Admite 60 A continuos, así que el pico de arranque (35–55 A durante décimas de segundo) solo cuesta unos milivoltios.
+- Mide por efecto Hall: el lado de señal está aislado del primario dentro del encapsulado (4,8 kVrms, 8,2 mm de fuga entre los pines 1–8 y 9–16).
+
+**Límites**
+- Rango ±20 A: el pico de arranque satura, así que solo se mide la corriente en marcha.
+- No mide tensión: la potencia es aparente, a 120 V nominales. La real del compresor es menor (factor de potencia 0,7–0,9).
+- Escala nominal (±5 %): compárala con una pinza amperimétrica en el banco.
+
+**Regla especial**
+- L_LINE ↔ L_IN a 0,2 mm: son los dos extremos del primario, a milivoltios. Los pines 4 y 5 de U4 están a 0,67 mm por el encapsulado.
+
+---
+
 ## Bloque 7. Firmware que usa el hardware (resumen)
 
 | Protección | Qué hace | Por qué |
@@ -286,6 +306,7 @@ Cada bloque tiene cuatro partes:
 | Tiempo mínimo encendido | 2 min en las órdenes automáticas | Evita ciclos cortos que calientan el motor y gastan el relé |
 | Máximo de arranques | 6 por hora | Vida del relé (6.000 maniobras UL con motor) y del motor |
 | Detección de corte | Abre el relé en ≤ 40 ms desde un temporizador de 10 ms, sin depender del bucle principal | No rearrancar contra presión |
+| Corriente y potencia (firmware 1.6) | RMS cada 2 s; API `load` y web | Ver el consumo del compresor; la guarda aún no usa la corriente |
 
 Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de la web ni de LoadPilot, se salta la guarda.
 
@@ -304,6 +325,7 @@ Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de 
 1. Visor de la cara inferior:
    - el punto de pin 1 de U3 debe caer en el pad junto a D4 y R11;
    - el cátodo de D4 debe quedar hacia U3.
+   - el pin 1 de U4 (marca del encapsulado) debe caer en el pad de abajo a la izquierda, junto a J1.
    - Si no, corrige: U3 entre 0 y 180, D4 entre 90 y 270.
 2. Marca **Confirm Parts Placement**.
 3. Cada línea del BOM debe tener una pieza seleccionada, con stock.

@@ -84,7 +84,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:22px 0 4px}
 <h1 id="name">SmartRele</h1>
 <div class="stage">
 <button id="pw" onclick="press()" aria-label="Encender o apagar"><svg class="ic"><use href="#i-pw"/></svg><b id="pwt">···</b></button>
-<div class="st"><small id="stl">Conectando</small><span id="stt">--:--</span></div>
+<div class="st"><small id="stl">Conectando</small><span id="stt">--:--</span><small id="pwr"></small></div>
 <button class="chip" id="chip" onclick="openSheet(st.timer.active?'tm':'cy')"><svg class="ic"><use id="chipi" href="#i-tm"/></svg><span id="chipt"></span></button>
 </div>
 <nav>
@@ -148,6 +148,7 @@ function render(){
  b.className=on?'go-off':'go-on';$('pwt').textContent=on?'OFF':'ON';b.setAttribute('aria-label',on?'Apagar':'Encender');
  const HOLD={'power-on delay':'espera de arranque','min off':'reposo mínimo del compresor','ops limit':'límite de maniobras por hora','voltage':'sin red','lockout':'bloqueado'};
  $('stl').textContent=on&&!st.relay.on?'Esperando · '+(HOLD[st.relay.hold]||st.relay.hold):(st.relay.on?'Encendido':'Apagado');$('stt').textContent=clk(st.relay.since+e);
+ const L=st.load;$('pwr').textContent=L&&L.sensed?L.amps.toFixed(2)+' A · ≈'+L.va+' W · '+(L.wh/1000).toFixed(2)+' kWh':'';
  if($('name').textContent!==st.name){$('name').textContent=st.name;document.title=st.name}
  let tt='',ct='';
  if(st.timer.active)tt={on:'Se enciende',off:'Se apaga',toggle:'Cambia'}[st.timer.action]+' en '+clk(st.timer.remaining-e);
