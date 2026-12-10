@@ -44,7 +44,7 @@ A 2-layer, **66.5 × 54 mm** board that switches a mains load of up to **10 A** 
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T500mA time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
-- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber (R13 100 Ω + C10 100 nF X2) across the relay contact reduces the arc when the compressor is switched off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
+- **Compressor protection (v3.2)**: U3 (EL817) detects every mains cut; the firmware opens the relay within 40 ms and keeps the compressor off for 5 minutes after any stop or power return, with at most 6 starts per hour. Parts on the bottom side, with the same 4 mm / 2 mm rules. An RC snubber across the load (R13 100 Ω + C10 100 nF X2, L_OUT–N) reduces the contact arc when the compressor is switched off, with no leakage to the load when the relay is off, and 1 mm routed isolation slots separate the relay output (J1 OUT, K1 NO) from its input: ≥ 3 mm creepage between L_IN and L_OUT.
 - **Indicators** for relay (red) and Wi-Fi (blue); user/boot (GPIO0) and reset push buttons.
 - **Programming** through a 2×3 header powered at 5 V; OTA updates afterwards.
 - **Complete manufacturing package**: Gerbers, drill files, BOM and CPL ready for JLCPCB, with 3D models for every part.
@@ -143,7 +143,7 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
 ## Manufacturing and assembly
 
 1. Upload [`fabrication/gerbers_JLCPCB.zip`](fabrication/gerbers_JLCPCB.zip) to JLCPCB (2 layers, 1.6 mm).
-2. Enable **PCB Assembly** (**both sides**: the v3.2 mains sensor U3, R10, R11, R12, D4 and the snubber resistor R13 are on the bottom) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
+2. Enable **PCB Assembly** (**both sides**: the v3.2 mains sensor U3, R10, R11, R12, D4 and its filter capacitor C11 are on the bottom) and upload [`BOM_JLCPCB.csv`](fabrication/BOM_JLCPCB.csv) and [`CPL_JLCPCB.csv`](fabrication/CPL_JLCPCB.csv).
 3. Before paying, check in the JLCPCB viewer that:
    - U2 and K1 sit on their pads;
    - the J1 wire entry faces the board edge;
@@ -162,7 +162,7 @@ JLCPCB solders the THT parts selectively or by hand, because the bottom side car
 | F1 | Reomax MTS0500A, T500mA 250 V | C2762401 | Time-lag, due to the PS1 inrush current |
 | RV1 | Varistor 07D221K | C49072913 | For 110–120 VAC |
 | C1 | 470 µF 10 V | C112505 | |
-| C10 | KNSCHA 100 nF X2 310 VAC, P 7.5 mm | C489100 | Contact snubber, with R13 (100 Ω 2512, C35218, bottom side). The load terminal leaks about 4.5 mA with the relay off |
+| C10 | KNSCHA 100 nF X2 310 VAC, P 7.5 mm | C489100 | Snubber across the load (L_OUT–N), with R13 (100 Ω 2512, C35218). No leakage to the load with the relay off |
 | J1 | KANGNEX WJ500V-5.08-3P | C72334 | 250 V / 18 A |
 | J3 | 2×3 header, 2.54 mm | C65114 | Only used for the first flashing |
 
