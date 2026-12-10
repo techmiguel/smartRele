@@ -309,7 +309,7 @@ Cada bloque tiene cuatro partes:
 | Tiempo mínimo encendido | 2 min en las órdenes automáticas | Evita ciclos cortos que calientan el motor y gastan el relé |
 | Máximo de arranques | 6 por hora | Vida del relé (6.000 maniobras UL con motor) y del motor |
 | Detección de corte | Abre el relé en ≤ 40 ms desde un temporizador de 10 ms, sin depender del bucle principal | No rearrancar contra presión |
-| Corriente (firmware 1.6) | RMS cada 2 s; API `load` y web. Atasco: > 14 A durante 4 s ⇒ abre. Sobrecarga: > 12 A durante 60 s. Contacto soldado: corriente con el relé abierto ⇒ alarma. Apagado automático: espera hasta 15 min a que pare el compresor | Rotor bloqueado sin disparo térmico, sobrecargas y desgaste de contactos. U4 satura a ±20 A, por eso el umbral de atasco es 14 A |
+| Corriente (firmware 1.6) | Una lectura del ADC cada 23 ms con un temporizador (sin ráfagas, para no perturbar el Wi-Fi) y RMS cada 2,3 s; API `load` y web. Atasco: > 14 A durante 4 s ⇒ abre. Sobrecarga: > 12 A durante 60 s. Contacto soldado: corriente con el relé abierto ⇒ alarma. Apagado automático: espera hasta 15 min a que pare el compresor | Rotor bloqueado sin disparo térmico, sobrecargas y desgaste de contactos. U4 satura a ±20 A, por eso el umbral de atasco es 14 A |
 
 Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de la web ni de LoadPilot, se salta la guarda.
 
