@@ -21,5 +21,7 @@ U3: {1: "~/?OPTO_A", 2: "~/?N", 3: GND, 4: "~/?MAINS_SENSE"}
 D4: {1: "~/?OPTO_A", 2: "~/?N"}
 # U4 ACS724KMA, SOIC-16W (Allegro datasheet, docs/datasheets/allegro_acs724kma_C459326.pdf): 1-4 IP+, 5-8 IP-,
 # 10 VCC, 12 VIOUT, 13 FILTER (unused), 11/14 NC (to GND for ESD), 15 GND, 9/16 NC (left open for creepage)
-U4: {1: "~/?L_LINE", 4: "~/?L_LINE", 5: "~/?L_IN", 8: "~/?L_IN", 10: "+5V", 11: GND, 12: "~.*VIOUT.*", 14: GND, 15: GND,
+# Primary deliberately reversed (IP+ on the K1 side): U4 sits on the top side, so this keeps L_IN next to K1 and L_LINE next to J1.
+# The firmware uses the RMS of the AC current, so the sign of the reading does not matter.
+U4: {1: "~/?L_IN", 4: "~/?L_IN", 5: "~/?L_LINE", 8: "~/?L_LINE", 10: "+5V", 11: GND, 12: "~.*VIOUT.*", 14: GND, 15: GND,
      9: "~unconnected.*", 16: "~unconnected.*"}

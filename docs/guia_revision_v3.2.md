@@ -43,7 +43,7 @@ Cada bloque tiene cuatro partes:
 
 **Comprueba tú**
 - Activa la vista de zonas rellenas y resalta GND. El rellenado se detiene lejos de cualquier pista de red.
-- Mide con la regla (`Ctrl+Shift+M`) entre el pad de R11 (cara inferior, X ≈ 126,5, Y 118,5) y la zona GND. Debe dar unos 4,4 mm.
+- Mide con la regla (`Ctrl+Shift+M`) entre el pin 1 de U3 (X 125,7, Y 95,5) y la zona GND. Debe dar unos 4,5 mm.
 
 ---
 
@@ -236,18 +236,18 @@ Cada bloque tiene cuatro partes:
 
 **Comprueba tú**
 - La zona del recorte de la antena no tiene cobre en ninguna capa.
-- GPIO14 (pad 5 de U2) lleva la red /MAINS_SENSE, que baja por una vía hacia la cara inferior.
+- GPIO14 (pad 5 de U2) lleva la red /MAINS_SENSE, que sube por F.Cu hasta U3, C11 y R12 en la franja superior.
 
 ---
 
-## Bloque 6. Sensor de pérdida de red (nuevo en v3.2, cara inferior)
+## Bloque 6. Sensor de pérdida de red (nuevo en v3.2, franja superior)
 
-**Qué mirar** (voltea la vista)
-- **R10** (X 114,5) y **R11** (X 123,5), 47 kΩ en 2512, en Y 118,5.
-- **D4**, 1N4148W (X 122,5, Y 112).
-- **U3**, EL817 (X 130,5, Y 112), con su punto de pin 1 nuevo a la izquierda del pin 1.
-- **R12**, 10 kΩ (X 142, Y 103,2).
-- **C11**, 10 nF 0603 (X 138,4, Y 112), entre MAINS_SENSE y GND, junto al pin 4 de U3.
+**Qué mirar** (franja de 7 mm sobre PS1, cara superior)
+- **R10** (X 106) y **R11** (X 115), 47 kΩ en 2512, en Y 96,75.
+- **D4**, 1N4148W (X 122, Y 97,1).
+- **U3**, EL817 (X 130,5, Y 96,75): pines 1–2 (red) a la izquierda, 3–4 (baja tensión) a la derecha.
+- **R12**, 10 kΩ (X 143,4, Y 96,3), sobre el pin 8 de U2.
+- **C11**, 10 nF 0603 (X 138, Y 96,3), entre MAINS_SENSE y GND, junto al pin 4 de U3.
 - El circuito: L_F → R10 → R11 → LED de U3 → N. D4 va en antiparalelo con el LED. El transistor de U3 tira de GPIO14 a GND; R12 hace de pull-up a 3,3 V.
 
 **Decisiones**
@@ -262,26 +262,25 @@ Cada bloque tiene cuatro partes:
   - para tirar R12 a nivel bajo basta con 0,33 mA: margen de unas 6 veces.
 - **C11, filtro de la salida:** el ruido de conmutar el relé o el compresor puede crear flancos falsos en GPIO14. Con R12 forma un filtro de 100 µs: elimina picos de microsegundos y deja intactos los pulsos de red, que duran milisegundos (el EL817 conmuta en ≤ 18 µs). Sin él, un flanco falso durante un corte real retrasaría la detección.
 - **D4:** en el semiciclo negativo, el LED vería −170 V. D4 conduce y lo limita a unos −0,7 V; el LED aguanta 6 V en inverso.
-- **Cara inferior:** arriba no había sitio respetando las reglas de 4 mm y 2 mm. Abajo sí.
-  - Coste: el montaje pasa a ser de doble cara, unos 34 USD más por pedido.
+- **Franja superior:** el bloque estuvo en la cara inferior, pero el montaje a doble cara encarecía el pedido. Desde el 2026-12-12 va en una franja de 7 mm añadida sobre PS1, respetando las mismas reglas de 4 mm y 2 mm.
 
 **Implicaciones**
 - Con un pulso por ciclo, el firmware declara corte tras 40 ms sin pulsos (unos 2,4 ciclos a 60 Hz). Los cortes más cortos se ignoran, por ejemplo la conmutación red ↔ inversor.
 - En una placa v3.1 sin sensor, el firmware detecta que no llegan pulsos y lo da por ausente. La guarda de tiempos sigue funcionando.
-- **Rotación en JLCPCB:** U3 va a 180° en el CPL. Se comprueba en el visor (bloque 8).
+- **Rotación en JLCPCB:** U3 va a 0° en el CPL, cara superior. Se comprueba en el visor (bloque 8).
 
 **Comprueba tú**
-- Pin 1 de U3 en (125,7, 113,3), junto a D4 y R11. La banda del cátodo de D4 queda en el pad hacia U3 pin 1.
-- La vía de L_F en (110,1, 118,5) ya no toca el pad de R10. Antes el taladro quedaba dentro de la apertura del pad.
-- La zona GND de la cara inferior queda a ≥ 4,5 mm de R10, R11, D4 y los pines 1–2 de U3.
+- Pin 1 de U3 en (125,7, 95,5), junto a D4. La banda del cátodo de D4 queda en el pad de arriba, hacia U3 pin 1.
+- L_F llega a R10 por F.Cu desde el pin 1 de PS1; N sube por B.Cu y pasa a F.Cu en la vía de (120,5, 100,3).
+- La zona GND queda a ≥ 4,5 mm de R10, R11, D4 y los pines 1–2 de U3 (medido: 4,50 mm).
 
 ---
 
-## Bloque 6b. Sensor de corriente de carga (nuevo en v3.2, cara inferior bajo K1)
+## Bloque 6b. Sensor de corriente de carga (nuevo en v3.2, cara superior bajo K1)
 
 **Qué mirar**
-- **U4**, ACS724KMATR-20AB-T (X 128,65, Y 147,6), SOIC-16 ancho. Pines 1–4 (IP+) a L_LINE, que viene del borne L de J1; pines 5–8 (IP−) a L_IN, que va a K1 y F1.
-- **C12** 100 nF junto al pin 10 (VCC), **R14** 47k, **R15** 10k y **C13** 10 nF junto al ADC del ESP-12F (X 148–153, Y 110).
+- **U4**, ACS724KMATR-20AB-T (X 128,65, Y 150,1), SOIC-16 ancho. Primario **invertido a propósito**: pines 1–4 (IP+) a L_IN, hacia K1 y F1; pines 5–8 (IP−) a L_LINE, que viene del borne L de J1. En la cara superior el encapsulado queda en espejo, y así se conserva el recorrido de corriente revisado. El firmware usa el RMS, así que el signo no importa.
+- **C12** 100 nF junto al pin 10 (VCC). **R14** 47k, **R15** 10k y **C13** 10 nF en la franja superior, junto al pin TOUT del ESP-12F (X 150–154, Y 97,5).
 
 **Por qué no molesta a la carga ni al arranque del compresor**
 - Está **en serie** con la fase, pero el primario es una pieza de cobre de 0,85 mΩ: 8,5 mV y 85 mW a 10 A. Admite 60 A continuos, así que el pico de arranque (35–55 A durante décimas de segundo) solo cuesta unos milivoltios.
@@ -293,7 +292,7 @@ Cada bloque tiene cuatro partes:
 - Escala nominal (±5 %): compárala con una pinza amperimétrica en el banco.
 
 **Cobre del primario**
-- Zonas macizas de L_LINE (pines 1–4, unida al pad L de J1) y L_IN (pines 5–8) en las dos caras, con vías. Allegro da 60 A continuos medidos con 1500 mm² de cobre de 4 oz; aquí hay unos 220 mm² de 1 oz. Basta porque el compresor consume 4–5 A en marcha y el pico de arranque dura menos de 1 s.
+- Zonas macizas de L_LINE (pines 5–8, unida al pad L de J1) y L_IN (pines 1–4) en las dos caras, con vías. Allegro da 60 A continuos medidos con 1500 mm² de cobre de 4 oz; aquí hay unos 241 mm² de 1 oz. Basta porque el compresor consume 4–5 A en marcha y el pico de arranque dura menos de 1 s.
 
 **Regla especial**
 - L_LINE ↔ L_IN a 0,2 mm: son los dos extremos del primario, a milivoltios. Los pines 4 y 5 de U4 están a 0,67 mm por el encapsulado.
@@ -322,14 +321,13 @@ Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de 
 
 **Decisiones**
 - **El CPL usa el centro de los pads**, que es la convención de JLCPCB, no el centro del cuerpo. En U2 y K1 son distintos.
-- **Rotaciones de la cara inferior:** se convirtieron con (180 − ángulo de KiCad) mod 360. **Sin verificar en el visor:** JLCPCB no documenta su convención.
+- **Una sola cara:** todas las piezas van arriba, así que las rotaciones son las de KiCad. Ya no hace falta convertir rotaciones de la cara inferior.
 
 **Comprueba tú, en el pedido**
-1. Visor de la cara inferior:
-   - el punto de pin 1 de U3 debe caer en el pad junto a D4 y R11;
-   - el cátodo de D4 debe quedar hacia U3.
-   - el pin 1 de U4 (marca del encapsulado) debe caer en el pad de abajo a la izquierda, junto a J1.
-   - Si no, corrige: U3 entre 0 y 180, D4 entre 90 y 270.
+1. Visor (cara superior):
+   - el punto de pin 1 de U3 debe caer en el pad de arriba a la izquierda, junto a D4;
+   - el cátodo de D4 debe quedar arriba, hacia U3 pin 1;
+   - el pin 1 de U4 (marca del encapsulado) debe caer en el pad de arriba a la izquierda, junto a K1.
 2. Marca **Confirm Parts Placement**.
 3. Cada línea del BOM debe tener una pieza seleccionada, con stock.
 

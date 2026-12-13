@@ -24,7 +24,7 @@ Two-part enclosure: base and screwed lid. Designed in FreeCAD from the real 3D m
 
 To regenerate, from the repository root:
 ```bash
-kicad-cli pcb export step --subst-models --force --user-origin 100x154mm -o enclosure/rele-esp12f_pcb.step rele-esp12f.kicad_pcb
+kicad-cli pcb export step --subst-models --force --user-origin 100x156.5mm -o enclosure/rele-esp12f_pcb.step rele-esp12f.kicad_pcb
 ```
 ```bash
 freecadcmd enclosure/generate_enclosure.py
@@ -41,7 +41,7 @@ It can also be run from the FreeCAD Python console (with the repository root as 
 - **Measured fit, not estimated.** Every dimension comes from the STEP exported by KiCad. The script checks the intersection of each part with the 98 solids of the assembled PCB (v3.2 board): the interference volume is **0**. J3 has no 3D model in the library, so it was checked by hand: its pins reach about 17 mm and the lid starts at 23.5 mm (skirt).
 - **PCB retention.** The board only has two mounting holes (MH1 and MH2), both in the bottom-right corner. With only two screws the board could rotate or lift on the mains side. Therefore:
   - Below, it rests on a 1.5 mm perimeter ledge (supporting 1.2 mm of the board edge), on the M2 standoffs of MH1/MH2 and on two pillars located right under SW1 and SW2, so the board does not flex when they are pressed with the lid removed.
-  - Above, four lid posts come down to 0.2 mm from the PCB in component-free areas: left edge between J1 and PS1, top edge between PS1 and the ESP, bottom edge under K1 and right edge next to SW1. Two more stops sit 0.5 mm above PS1 and K1. Even if the screws loosen, the board cannot move more than 0.2 mm.
+  - Above, four lid posts come down to 0.2 mm from the PCB in component-free areas: left edge between J1 and PS1, top edge between PS1 and the ESP, bottom edge right of U4 and right edge next to SW1. Two more stops sit 0.5 mm above PS1 and K1. Even if the screws loosen, the board cannot move more than 0.2 mm.
   - Metal screws only go through MH1/MH2. These holes are in the low-voltage zone, as required by the PCB README.
 - **Screwed lid (4 × M3), not snap-fit.** On mains equipment, opening the enclosure must require a tool. The screw bosses are outside the PCB outline, 0.64 mm from its rounded corners. A 2.5 mm skirt centers the lid on the base. The screw heads sit on top of the Ø6.6 mm corner lobes: a head recess (Ø6.2 mm) would leave a 0.2 mm wall, thinner than a 0.44 mm nozzle can print.
 - **Mains entry.** Three Ø3.8 mm holes with an outer countersink, aligned with the J1 wire entries. They were measured on the 3D model: center 5.1 mm above the PCB bottom face and 5.08 mm pitch. They are labeled N · OUT · L, matching the terminal block. In front there is an apron with two slots for a cable tie that provides strain relief: pulling the cable must never reach the terminal block.

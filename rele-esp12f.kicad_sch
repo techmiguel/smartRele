@@ -7165,7 +7165,7 @@
 		)
 		(uuid "949c8ed1-65d4-44a2-ba44-c12304d502dc")
 	)
-	(label "L_LINE"
+	(label "L_IN"
 		(at 167.64 77.47 180)
 		(effects
 			(font
@@ -7173,9 +7173,9 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f1dd45c8-d079-4314-ba79-484569ad9795")
+		(uuid "d709fdd4-6f85-4e28-ba0d-a4fa07ee18ed")
 	)
-	(label "L_IN"
+	(label "L_LINE"
 		(at 167.64 87.63 180)
 		(effects
 			(font
@@ -7183,7 +7183,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c4dbe0d2-a336-4c04-97b7-75246a7f5de6")
+		(uuid "655a9386-8758-4d07-8144-48139b1982b7")
 	)
 	(symbol
 		(lib_id "power:+3V3")
