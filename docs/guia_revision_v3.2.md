@@ -4,7 +4,7 @@ Proyecto: `smartRele-v3.2/rele-esp12f.kicad_pro` (rama `v3.2-fridge`, commit `fe
 
 **Cómo usarla:**
 - Abre el esquemático y el PCB.
-- En el PCB, las coordenadas que se citan son las de KiCad, en mm, las de la barra de estado: X de 100 a 166,5 e Y de 100 a 154.
+- En el PCB, las coordenadas que se citan son las de KiCad, en mm, las de la barra de estado: X de 100 a 166,5 e Y de 93 a 156,5.
 - Para localizar una pieza, pulsa `Ctrl+F` y escribe la referencia.
 - Para ver solo una red, haz clic en una pista y pulsa `` ` `` (resaltar red).
 - Para ver la cara inferior: `Ver → Voltear vista del tablero`.
@@ -321,13 +321,15 @@ Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de 
 
 **Decisiones**
 - **El CPL usa el centro de los pads**, que es la convención de JLCPCB, no el centro del cuerpo. En U2 y K1 son distintos.
-- **Una sola cara:** todas las piezas van arriba, así que las rotaciones son las de KiCad. Ya no hace falta convertir rotaciones de la cara inferior.
+- **Una sola cara:** todas las piezas van arriba; ya no hace falta convertir rotaciones de la cara inferior.
+- **Rotación del CPL = rotación de KiCad**, salvo K1 (270° en KiCad, 180° en el CPL, corregido en el visor en la v3.1). Las placas v3.1 llegaron bien montadas con esa regla.
+- **Por qué no se usa la huella EasyEDA:** un revisor emparejó los pads de cada huella KiCad con la huella EasyEDA del código LCSC (el método de `pcb_v5/scripts/jlc_cpl_corrections.py`). Ese método pedía girar U2, Q1, U1 y J3, que en la v3.1 se montaron bien sin girar. Por tanto, aquí no es fiable, y U4 se queda a 0° como el resto de huellas estándar de KiCad. Se confirma en el visor.
 
 **Comprueba tú, en el pedido**
 1. Visor (cara superior):
    - el punto de pin 1 de U3 debe caer en el pad de arriba a la izquierda, junto a D4;
    - el cátodo de D4 debe quedar arriba, hacia U3 pin 1;
-   - el pin 1 de U4 (marca del encapsulado) debe caer en el pad de arriba a la izquierda, junto a K1.
+   - el pin 1 de U4 (marca del encapsulado) debe caer en el pad de arriba a la izquierda, junto a K1;
 2. Marca **Confirm Parts Placement**.
 3. Cada línea del BOM debe tener una pieza seleccionada, con stock.
 

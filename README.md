@@ -62,7 +62,7 @@ A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A*
 | Microcontroller | ESP8266 (ESP-12F module), Wi-Fi 802.11 b/g/n |
 | Protection | F1 T1A 250 V (supply branch) · RV1 07D221K · U3 mains-loss sensor (v3.2) |
 | Measurement | U4 ACS724 Hall current sensor, ±20 A, 4.8 kVrms isolated (v3.2) |
-| PCB | 66.5 × 54 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 18.7 mm cut-out under the antenna; 3 isolation slots (1 mm, routed) |
+| PCB | 66.5 × 63.5 × 1.6 mm, 2 layers, 35 µm copper; 7.6 × 25.7 mm cut-out under the antenna; 3 isolation slots (1 mm, routed) |
 | Assembly | Single-sided: every component on the top side (SMD and THT); all factory-assembled |
 | Mounting holes | 2 × M2 (MH1, MH2), in the low-voltage zone |
 
@@ -151,10 +151,10 @@ The custom 3D models are referenced through `${KIPRJMOD}/3dmodels/`, so the proj
    - J3 pin 1 lands on the square pad (GND);
    - every BOM line has a part selected;
    - in the top band, U3 pin 1 (dot) is on the pad next to D4, and D4's cathode band is on the pad towards U3 pin 1 (top);
-   - U4 pin 1 (package mark) is at the top left, next to K1.
+   - U4 pin 1 (package mark) is at the top left, next to K1 (new part: its rotation has not been through an order yet).
    Also tick **Confirm Parts Placement** so a JLCPCB engineer checks it before production.
 
-No parts sit on the bottom side, so the THT soldering does not have to protect any bottom-side SMD part. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts. The three isolation slots are drawn on Edge.Cuts as 1 mm routed cut-outs.
+No parts sit on the bottom side, so the THT soldering does not have to protect any bottom-side SMD part. The CPL uses the **pad center** (JLCPCB convention), not the body center; for U2 and K1 they differ. CPL rotation = KiCad rotation for every part except K1 (KiCad 270°, CPL 180°, fixed in the viewer for v3.1): the v3.1 boards came back correctly assembled with that rule. The drill holes of J1 (Ø1.5 mm) and RV1 (Ø1.0 mm) are matched to the actual parts. The three isolation slots are drawn on Edge.Cuts as 1 mm routed cut-outs.
 
 ### Power and THT components
 

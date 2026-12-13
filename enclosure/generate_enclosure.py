@@ -9,7 +9,7 @@ or headless:
 Coordinate system = that of the STEP exported with
     kicad-cli pcb export step --subst-models --user-origin 100x154mm
 i.e. bottom-left corner of the PCB at (0, 0), X along the 66.5 mm side,
-Y along the 54 mm side (Y_kicad = 154 - Y). PCB bottom face at Z = Z_PCB.
+Y along the 63.5 mm side (Y_kicad = 156.5 - Y). PCB bottom face at Z = Z_PCB.
 
 Generated parts:
   Base     box with floor, PCB supports, lid screw bosses, J1 cable entry,
@@ -274,13 +274,14 @@ def make_base():
     # cable-tie slots (strain relief) in the apron
     for x in (ox0 + 3.2, 16.8):
         cuts.append(box(x - 1.0, x + 1.0, oy0 - 10.5, oy0 - 6.0, -1, 4))
-    # ventilation: low inlet at the front (below the relay), high outlet at the back (above PS1).
+    # ventilation: low inlet at the front (below the relay), high outlet at the back, above the
+    # low-voltage half of the top band (x >= 32: at least 5 mm clear of the mains pads of U3, D4, R10, R11).
     # 1.5 mm slots: neither a finger nor a 2.5 mm probe can pass.
     for i in range(6):
         x = 25.0 + i * 3.5
         cuts.append(box(x, x + 1.5, oy0 - 1, cy0 + 0.1, FLOOR + 1.0, Z_PCB - 0.6))
     for i in range(8):
-        x = 6.0 + i * 3.5
+        x = 32.0 + i * 3.5
         cuts.append(box(x, x + 1.5, cy1 - 0.1, oy1 + 1, 15.0, 23.0))
     for i in range(5):
         y = 38.5 + i * 3.5
@@ -328,7 +329,7 @@ def make_lid():
     adds.append(skirt)
     # PCB hold-down posts (0.2 mm above the top face), in component-free areas
     inner = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, 0, Z_LID + 0.1)
-    for x, y, d in [(1.2, 24.5, 3.0), (39.0, 55.5, 2.6), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
+    for x, y, d in [(1.2, 24.5, 3.0), (39.0, 56.3, 2.6), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
         post = cyl(x, y, d / 2, Z_TOP + 0.2, Z_LID + 0.1).fuse(
             cone(x, y, d / 2, d / 2 + 1.5, Z_LID - 1.5, Z_LID + 0.1))           # reinforced root
         adds.append(post.common(inner))
