@@ -40,7 +40,7 @@ A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A*
 ## Features
 - **ESP-12F** with its PCB antenna overhanging a cut-out in the top-right corner: no copper and no FR-4 below it, as the Espressif hardware design guidelines recommend.
 - **Omron G5RL-1A-E-HR relay** (SPST-NO, 16 A / 250 VAC) with 8 mm coil-to-contact separation (reinforced insulation per the manufacturer).
-- **Strict mains / low-voltage zoning** enforced by custom design rules: 4 mm between mains and low voltage, 2 mm between mains nets. Measured minimum clearance: 4.35 mm.
+- **Strict mains / low-voltage zoning** enforced by custom design rules: 4 mm between mains and low voltage, 2 mm between mains nets. Measured minimum clearance: 4.50 mm (pours), 6.55 mm (tracks and pads).
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T1A time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
@@ -71,17 +71,18 @@ The full datasheet, with test conditions and the source of each value, is in [`d
 ## Architecture
 
 ```
- Power      J1:L ──────────► K1 contact (COM → NO) ──────────► J1:OUT ──► load
+ Power      J1:L ── U4 (current sensor) ──► K1 contact (COM → NO) ──► J1:OUT ──► load
+                                                    R13 + C10 snubber between J1:OUT and N
 
- Supply     J1:L ── F1 ── L_F ──► PS1 HLK-PM01 ──► +5 V ── U1 AMS1117 ──► +3.3 V ──► U2 ESP-12F
-                          RV1 between L_F and N
+ Supply     L_IN ── F1 ── L_F ──► PS1 HLK-PM01 ──► +5 V ── U1 AMS1117 ──► +3.3 V ──► U2 ESP-12F
+                          RV1 between L_F and N; R10 + R11 ──► U3 (EL817) ──► GPIO14 (mains sense)
 
  Control    +5 V ── K1 coil (D1 flyback diode) ── Q1 SS8050 ── GND
                                                    ▲
                                         GPIO5 (U2) ── R6 1 kΩ
 ```
 
-- **Mains zone** (bottom left): J1, F1, RV1, K1 and the PS1 input.
+- **Mains zone** (bottom left and the left of the top band): J1, U4 primary, F1, RV1, R13/C10, K1 contacts, the PS1 input, R10/R11/D4 and the U3 input.
 - **Low-voltage zone** (right): U1 and its capacitors, relay driver, LEDs, push buttons, J3 and mounting holes. GND planes on both sides, restricted to this zone.
 - **Top strip**: PS1 on the left and the ESP-12F with its antenna over the corner cut-out on the right edge.
 
@@ -111,7 +112,9 @@ Pin 1 (square pad) = GND; pin 2 = 5 V. Labeled on the silkscreen.
 | GPIO0 | Push button SW1 (flashing mode / application use), 10 kΩ to 3.3 V |
 | GPIO2 | 10 kΩ to 3.3 V (boot strap) |
 | GPIO15 | 10 kΩ to GND (boot strap) |
-| EN, RST | 10 kΩ to 3.3 V + 100 nF to GND; RST also to SW2 |
+| GPIO14 | Mains sensor U3 (EL817), 10 kΩ to 3.3 V: low once per positive half-cycle |
+| ADC (TOUT) | Load current from U4 (ACS724) through the R14/R15 divider (0–1.0 V) |
+| EN, RST | 10 kΩ to 3.3 V + 47 nF (EN) / 10 nF (RST) to GND; RST also to SW2 |
 
 ## Repository layout
 
@@ -213,7 +216,7 @@ On first boot it opens the `SmartRele-XXXXXX` setup access point; holding SW1 fo
 
 J3 is powered at 5 V rather than 3.3 V for two reasons. The internal output-to-input diode of the AMS1117 would make the adapter also feed the 5 V rail. In addition, the 3.3 V pin of a typical adapter cannot supply the current peaks the ESP8266 draws while calibrating its radio.
 
-Third-party firmware also works: the [datasheet](docs/rele-esp12f_datasheet_user_guide.pdf) includes example configurations for Tasmota and ESPHome.
+Third-party firmware (Tasmota, ESPHome) runs on the board with the pin map above, but it has none of the compressor protection: do not use it to drive a compressor.
 
 ## Enclosure
 
@@ -230,12 +233,12 @@ Results with `kicad-cli` 10.0.5, with all zones refilled:
 
 | Check | Errors | Warnings | Warning details |
 |---|:-:|:-:|---|
-| DRC | **0** | 31 | 23 footprints modified from the library (J1/RV1 drills and custom 3D models; pads otherwise identical); 8 silkscreen items clipped by the edge (PS1/J1 at the rounded corners, U2 outline over the antenna cut-out) |
+| DRC | **0** | 32 | 23 footprints modified from the library (J1/RV1 drills and custom 3D models; pads otherwise identical); 9 silkscreen items clipped by the edge (PS1/J1 at the rounded corners, U2 outline over the antenna cut-out) |
 | Schematic ↔ PCB parity | **0** | 0 | |
-| ERC | **0** | 6 | Embedded symbols that differ from the KiCad 10 library (pinout checked against the datasheets) |
+| ERC | **0** | 7 | Embedded symbols that differ from the KiCad 10 library (pinout checked against the datasheets) |
 | Unconnected pads | **0** | — | |
 
-None of the warnings affects manufacturing. The [kicad-verify](https://github.com/techmiguel/kicad-verify) gate (`verification/pcb/`) also checks the pinout of U1, U2, Q1, PS1, K1 and D1 against their datasheets, the mounting holes against the enclosure, and the consistency of the Gerbers, drill files, BOM and CPL with the board. Measured clearances: mains copper ↔ low voltage ≥ 4.35 mm on both sides; mains copper ↔ board edge ≥ 2.0 mm.
+None of the warnings affects manufacturing. The [kicad-verify](https://github.com/techmiguel/kicad-verify) gate (`verification/pcb/`) also checks the pinout of U1, U2, Q1, PS1, K1 and D1 against their datasheets, the mounting holes against the enclosure, and the consistency of the Gerbers, drill files, BOM and CPL with the board. Measured clearances: mains copper ↔ low-voltage pours ≥ 4.50 mm and ↔ low-voltage tracks and pads ≥ 6.55 mm, on both sides; between mains nets ≥ 2.13 mm; L_IN ↔ L_OUT creepage ≥ 3.02 mm; mains copper ↔ board edge and slots ≥ 2.04 mm.
 
 ## Safety
 
@@ -253,7 +256,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 |---|---|
 | [Datasheet and user guide](docs/rele-esp12f_datasheet_user_guide.pdf) | Specifications, operation, installation and design rationale |
 | [Schematic](docs/schematic.pdf) | Full schematic in PDF |
-| [Datasheets](docs/datasheets/) | Omron G5RL, AMS1117, ESP8266EX, ESP-WROOM-02 and the Espressif hardware design guidelines |
+| [Datasheets](docs/datasheets/) | Omron G5RL, HLK-PM01, AMS1117, ESP8266EX, ACS724, EL817, Reomax MTS, KNSCHA MPX, NCC KYA, ESP-WROOM-02 and the Espressif hardware design guidelines |
 | [Changelog](CHANGELOG.md) | Hardware revisions and the rationale behind each change |
 | [Enclosure](enclosure/README.md) | Enclosure design, printing and assembly |
 

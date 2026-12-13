@@ -32,13 +32,13 @@ freecadcmd enclosure/generate_enclosure.py
 It can also be run from the FreeCAD Python console (with the repository root as the working directory): `exec(open(r"enclosure/generate_enclosure.py", encoding="utf-8").read())`.
 
 ## Dimensions
-- Outside: 77.5 × 60 × 28.5 mm (box only; 101.9 × 70.2 mm including the mounting tabs and the strain-relief apron).
+- Outside: 77.5 × 74.5 × 28.5 mm (box only; 101.9 × 84.7 mm including the mounting tabs and the strain-relief apron).
 - Inside: 67.1 × 64.1 mm, i.e. the PCB plus 0.3 mm of clearance per side. 2.4 mm walls, 2.0 mm floor and 2.5 mm lid.
 - PCB 5 mm above the floor. The longest THT leads (PS1) protrude 3.3 mm below the board, leaving a 1.7 mm air gap.
 - Ceiling 1.7 mm above relay K1, the tallest part (15.7 mm above the PCB).
 
 ## Design criteria
-- **Measured fit, not estimated.** Every dimension comes from the STEP exported by KiCad. The script checks the intersection of each part with the 98 solids of the assembled PCB (v3.2 board): the interference volume is **0**. J3 has no 3D model in the library, so it was checked by hand: its pins reach about 17 mm and the lid starts at 23.5 mm (skirt).
+- **Measured fit, not estimated.** Every dimension comes from the STEP exported by KiCad. The script checks the intersection of each part with the 103 solids of the assembled PCB (v3.2 board): the interference volume is **0**. J3 has no 3D model in the library, so it was checked by hand: its pins reach about 17 mm and the lid starts at 23.5 mm (skirt).
 - **PCB retention.** The board only has two mounting holes (MH1 and MH2), both in the bottom-right corner. With only two screws the board could rotate or lift on the mains side. Therefore:
   - Below, it rests on a 1.5 mm perimeter ledge (supporting 1.2 mm of the board edge), on the M2 standoffs of MH1/MH2 and on two pillars located right under SW1 and SW2, so the board does not flex when they are pressed with the lid removed.
   - Above, four lid posts come down to 0.2 mm from the PCB in component-free areas: left edge between J1 and PS1, top band between C5 and C11, bottom edge right of U4 and right edge next to SW1. Two more stops sit 0.5 mm above PS1 and K1. Even if the screws loosen, the board cannot move more than 0.2 mm.

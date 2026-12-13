@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.5.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.6.1 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.
@@ -130,9 +130,10 @@ Every command goes through a compressor guard (`lib/guard`, tested with `pio tes
 | Minimum on time (automatic commands: timer, routine, schedules, LoadPilot) | 2 min |
 | Starts per hour | 6 at most |
 | Mains cut (v3.2 board) | relay released within 40 ms, then the 5 min delay restarts |
-| Locked rotor (v3.2, U4) | > 14 A for 4 s: open; 3 trips in 1 h lock the relay until a manual reset |
+| Locked rotor (v3.2, U4) | > 14 A for 4 s: open |
+| Repeated trips (v3.2, U4) | 3 locked-rotor or overload trips in 1 h lock the relay open until the board restarts (*Ajustes* → restart, `POST /api/reboot` or a power cycle) |
 | Overload (v3.2, U4) | > 12 A for 60 s: open |
-| Welded contact (v3.2, U4) | > 1 A with the relay open for 2 s: alarm |
+| Welded contact (v3.2, U4) | > 1 A flowing from 1 s after opening, for 2 s: alarm, kept until the board restarts |
 | Automatic OFF (v3.2, U4) | waits up to 15 min for the current to drop below 0.5 A (the thermostat stopped the compressor), so the contact opens with no arc |
 
 Manual commands from the web page or the API open the relay at once; switching on still waits for the rules above. The web page shows "Esperando · …" with the reason while a start is pending, and `GET /api/status` reports it in `relay.intent` (requested state), `relay.on` (contact), `relay.hold`, `relay.alarms` and `relay.operations`, plus `mains.sensed`, `mains.present` and `mains.losses`, and `load.sensed`, `load.amps`, `load.va` (apparent power at 120 V) and `load.wh` (since boot).
