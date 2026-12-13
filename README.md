@@ -164,7 +164,7 @@ No parts sit on the bottom side, so the THT soldering does not have to protect a
 | K1 | Omron G5RL-1A-E-HR DC5 | C113250 | SPST-NO 16 A; 5 V coil, 80 mA |
 | F1 | Reomax MTS1100A, T1A 250 V | C2762403 | Time-lag, 1 A as Hi-Link recommends for the HLK-PM01 |
 | RV1 | Varistor 07D221K | C49072913 | For 110–120 VAC |
-| C1 | 220 µF 10 V (AISHI ERR1AM221E07OT) | C105293 | Inside the 100-220 µF Hi-Link recommends for the HLK-PM01 output |
+| C1 | 220 µF 16 V (Nippon Chemi-Con EKYA160ETD221MF11D) | C2972622 | Inside the 100-220 µF aluminium electrolytic Hi-Link recommends for the HLK-PM01 output; 5000 h at 105 °C |
 | C10 | KNSCHA 100 nF X2 310 VAC, P 7.5 mm | C489100 | Snubber across the load (L_OUT–N), with R13 (100 Ω 2512, C35218). No leakage to the load with the relay off |
 | J1 | KANGNEX WJ500V-5.08-3P | C72334 | 250 V / 18 A |
 | J3 | 2×3 header, 2.54 mm | C65114 | Only used for the first flashing |
@@ -242,6 +242,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 - **110–120 VAC mains.** The 07D221K varistor is rated for that voltage. For 230 VAC it must be replaced (e.g. with a 07D471K). F1 is suitable for both voltages.
 - **The load current does not flow through F1**, which only protects the supply. Install a circuit breaker or fuse of **≤ 10 A** upstream, dedicated to this output. For a compressor it must ride through the 35-55 A start: a C-curve breaker (a B curve can trip at 30-50 A) or a North American thermal-magnetic breaker. The same breaker also backs up F1, whose breaking capacity is 35 A, if the supply branch fails short. An on-board fuse would not have enough breaking capacity for a mains short circuit.
 - **Never connect J3 while the board is connected to mains.**
+- **Protective earth does not pass through the board or the enclosure.** If the appliance has an earth conductor (a refrigerator is class I), join it straight from the supply to the appliance, outside the enclosure (for example with a lever connector in the junction box).
 - Mount the board in an **insulating enclosure**: mains copper is 2 mm from the board edge.
 - Use only **MH1 and MH2** (low-voltage zone) for metal hardware: M2 screws with a head or washer of Ø ≤ 5 mm.
 - The printed enclosure provides mechanical and contact protection, but it is **not certified**. For a permanent installation, print it in a flame-retardant material or place it inside an approved electrical junction box.

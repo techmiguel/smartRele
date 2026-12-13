@@ -92,7 +92,7 @@ Cada bloque tiene cuatro partes:
   - bobina del relé, 80 mA;
   - ESP-12F, picos de unos 400 mA al calibrar el RF;
   - LEDs, unos pocos mA.
-- **C1 de 220 µF** cubre los picos de transmisión Wi-Fi para que +5V no se hunda. Es electrolítico THT de 105 °C. Hi-Link recomienda 100–220 µF a la salida del HLK-PM01; los 470 µF de antes quedaban por encima y podían entorpecer su arranque o su detección de sobrecarga.
+- **C1 de 220 µF** cubre los picos de transmisión Wi-Fi para que +5V no se hunda. Es un electrolítico THT Nippon Chemi-Con KYA de 16 V y 5000 h a 105 °C (C2972622): unos 12 años a 60 °C dentro de la caja. El anterior era de 2000 h y duraba unos 5 años. Se descartó un polímero porque Hi-Link pide electrolítico de aluminio a la salida del HLK-PM01. Hi-Link recomienda 100–220 µF a la salida del HLK-PM01; los 470 µF de antes quedaban por encima y podían entorpecer su arranque o su detección de sobrecarga.
 - **AMS1117:** se cae unos 1,1 V, así que 5 V bastan para dar 3,3 V. A 0,3 A medios disipa (5 − 3,3) × 0,3 ≈ 0,5 W, lo que justifica el encapsulado SOT-223 con su pestaña de cobre.
 
 **Implicaciones**

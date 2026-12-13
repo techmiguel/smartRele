@@ -277,9 +277,11 @@ def make_base():
     # ventilation: low inlet at the front (below the relay), high outlet at the back, above the
     # low-voltage half of the top band (x >= 32: at least 5 mm clear of the mains pads of U3, D4, R10, R11).
     # 1.5 mm slots: neither a finger nor a 2.5 mm probe can pass.
+    # x >= 28: the inlets reach under the PCB, so they stay clear of the L_LINE copper (KiCad x <= 126.5)
     for i in range(6):
-        x = 25.0 + i * 3.5
-        cuts.append(box(x, x + 1.5, oy0 - 1, cy0 + 0.1, FLOOR + 1.0, Z_PCB - 0.6))
+        x = 28.0 + i * 3.5
+        # through the wall AND the PCB ledge behind it (a cut ending at the wall left the slots blind)
+        cuts.append(box(x, x + 1.5, oy0 - 1, cy0 + LEDGE + 0.1, FLOOR + 1.0, Z_PCB - 0.6))
     for i in range(8):
         x = 32.0 + i * 3.5
         cuts.append(box(x, x + 1.5, cy1 - 0.1, oy1 + 1, 15.0, 23.0))

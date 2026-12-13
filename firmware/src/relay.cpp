@@ -101,6 +101,7 @@ void loop() {
   if (g->relayOn() != pin) {
     pin = g->relayOn();
     digitalWrite(PIN_RELAY, pin ? HIGH : LOW);
+    if (!pin) load::restart();
     changedAt = now;
     Serial.printf("[relay] contact %s\n", pin ? "CLOSED" : "OPEN");
   }
@@ -109,6 +110,10 @@ void loop() {
     bool target = timerAct == RelayAction::Toggle ? !state : timerAct == RelayAction::On;
     write(target, "timer");
   }
+  // A phase counts from when the contact reaches it: an OFF may wait up to 15 min for the compressor to stop
+  // (soft off), and a shorter OFF phase would end before the relay ever opened.
+  if (cycleOn && pin != state)
+    cycleDeadline = now + (state ? settings.cycle.onSec : settings.cycle.offSec) * 1000UL;
   if (cycleOn && reached(cycleDeadline)) beginPhase(!state);
 }
 

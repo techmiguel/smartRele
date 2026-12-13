@@ -9,6 +9,7 @@ volatile uint32_t lastEdgeMs = 0;
 volatile uint16_t edges = 0;
 volatile bool lost = false;
 volatile uint32_t lossCount = 0;
+volatile bool sensorFailed = false;
 Ticker tick;
 
 IRAM_ATTR void onEdge() {
@@ -25,6 +26,11 @@ void check() {
     lossCount = lossCount + 1;
   }
   lost = gone;
+  if ((int32_t)(millis() - last) > (int32_t)mains::FAIL_MS) {
+    sensorFailed = true;
+    edges = 0;  // back to "absent": three new pulses re-enable it
+    lost = false;
+  }
 }
 }  // namespace
 
@@ -39,5 +45,6 @@ void begin() {
 bool sensed() { return edges >= 3; }
 bool present() { return !sensed() || !lost; }
 uint32_t losses() { return lossCount; }
+bool failed() { return sensorFailed; }
 
 }  // namespace mains

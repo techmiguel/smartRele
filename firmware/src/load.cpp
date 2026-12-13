@@ -9,7 +9,7 @@ namespace {
 // on 50 (60 Hz) or 20 (50 Hz) evenly spaced phases of the cycle: their RMS is the RMS of the wave (equivalent-time
 // sampling). Simulated with clipping, 10-bit quantisation and 1 ms timer jitter: within 3 % (sensor scale +-5 %).
 constexpr uint32_t STEP_MS = 23;
-constexpr int N = 100;  // 2.3 s window. Kept under 3 s: the guard's weld check (1 s + 2 s) must not see a stale reading
+constexpr int N = 100;  // 2.3 s window; restart() drops it when the relay opens, so the weld check sees off-state reads only
 // ADC full scale 1.0 V / 1023 counts, divider (47k + 10k) / 10k, sensor 100 mV/A at VCC = 5 V.
 // shortcut: nominal scale (ADC gain +-5 %, sensor +-2.5 %); calibrate against a clamp meter on the bench and adjust.
 constexpr float A_PER_COUNT = (1.0f / 1023) * (57.0f / 10) / 0.100f;
@@ -21,11 +21,16 @@ constexpr float MID_MIN = 300, MID_MAX = 600;
 Ticker tick;
 uint32_t accSum = 0, accSq = 0;  // timer side; 100 x 1023^2 fits in 32 bits
 int accN = 0;
+int skip = 0;  // reads still to drop after restart()
 volatile bool ready = false;  // a full window waits in winSum/winSq for loop()
 uint32_t winSum = 0, winSq = 0;
 
 void sample() {
   uint32_t v = analogRead(A0);
+  if (skip > 0) {
+    --skip;
+    return;
+  }
   accSum += v;
   accSq += v * v;
   if (++accN < N) return;
@@ -60,6 +65,16 @@ void loop() {
   irms = a < NOISE_A ? 0 : a;
   energyWh += VNOM * irms * float(now - last) / 3.6e6f;  // this window's current over its own duration
   last = now;
+}
+
+// A window that straddles an opening mixes on and off reads (> 1 A for up to 2.3 s): the guard's weld check would
+// raise a false alarm. The timer runs between loop() passes (SDK task), never inside one, so no race here.
+void restart() {
+  accSum = accSq = 0;
+  accN = 0;
+  skip = 2;  // first kept read 46-69 ms after opening: the contact takes up to 20 ms to part and can arc to the next zero crossing (8.3 ms)
+  ready = false;
+  irms = 0;
 }
 
 bool sensed() { return present; }

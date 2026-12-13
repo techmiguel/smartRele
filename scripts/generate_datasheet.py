@@ -712,7 +712,7 @@ def content(a):
         '(AMS1117-3.3), which generates the 3.3 V for the ESP-12F.'))
     A(table([
         ['Component', 'Value', 'Function'],
-        ['C1', '220 µF 10 V electrolytic', '5 V energy reservoir: absorbs the current step when the relay closes (80 mA) and the transmit peaks.'],
+        ['C1', '220 µF 16 V electrolytic', '5 V energy reservoir: absorbs the current step when the relay closes (80 mA) and the transmit peaks.'],
         ['C2 · C3', '22 µF X5R 0805 · 100 nF', 'U1 input: stability and fast response.'],
         ['C4 · C6', '22 µF X5R 0805 · 100 nF', 'U1 output. The AMS1117 needs ≥ 22 µF at its output to be stable.'],
         ['C9 · C5', '10 µF X5R 0603 · 100 nF', 'Next to the ESP-12F VCC pin (combination recommended by Espressif). C4 is ~25 mm of trace away and cannot cover the transmit edges.'],
@@ -899,7 +899,7 @@ def content(a):
         ['RV1', '1', 'Varistor 07D221K', 'THT 7 mm disc', 'C49072913'],
         ['J1', '1', 'KANGNEX WJ500V-5.08-3P terminal block, 250 V 18 A', 'THT 5.08 mm', 'C72334'],
         ['J3', '1', 'Header 2×3, 2.54 mm', 'THT', 'C65114'],
-        ['C1', '1', '220 µF 10 V electrolytic', 'THT radial Ø6.3 mm', 'C105293'],
+        ['C1', '1', '220 µF 16 V electrolytic', 'THT radial Ø6.3 mm', 'C2972622'],
         ['C2, C4', '2', '22 µF 10 V', '0805', 'C45783'],
         ['C9', '1', '10 µF 10 V X5R (Samsung CL10A106KP8NNNC)', '0603', 'C19702'],
         ['C3, C5, C6, C12', '4', '100 nF', '0603', 'C14663'],

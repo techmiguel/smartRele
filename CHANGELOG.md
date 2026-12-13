@@ -12,6 +12,8 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **U4 primary connected reversed** (pins 1-4 = L_IN on the K1 side, 5-8 = L_LINE on the J1 side): on the top side the package is mirrored, and this keeps the current path of the reviewed layout. The firmware uses the RMS of the AC current, so the sign of the reading does not matter.
 - Same rules and margins: DRC 0 errors with schematic parity; mains to GND pours measured 4.50 mm minimum on both layers; U4 primary copper about 241 mm² (was 220). The enclosure is regenerated for the new size, and the lid post that sat above the new U4 position moved to a free spot. The bottom-side notes below describe the earlier layout.
 - CPL rotations unchanged after an adversarial review. Matching each KiCad footprint against the EasyEDA footprint of its LCSC code asked to turn U4, and also U2, Q1, U1 and J3. The v3.1 boards came back correctly assembled with those four as they are, so that method does not hold for this board. Rule kept: CPL rotation = KiCad rotation, except K1. U4 (new) is to be confirmed in the viewer.
+- **C1 is now a Nippon Chemi-Con KYA 220 µF 16 V** (EKYA160ETD221MF11D, C2972622; same Ø6.3 mm / 2.5 mm footprint, 11 mm tall): 5000 h at 105 °C per its datasheet (the JLCPCB listing says 10 000 h), about 110 000 h (12 years) at 60 °C inside the enclosure. The AISHI ERR1AM221E07OT was rated 2000 h: about 45 000 h (5 years), short of 10 years of continuous use. Still an aluminium electrolytic, as Hi-Link specifies for the HLK-PM01 output (a low-ESR polymer part was considered and dropped for that reason). Third adversarial review.
+- Enclosure: the front inlet slots now go through the PCB ledge behind the wall; they stopped at the wall and were blind, so air could only leave. Still 1.5 mm wide, and moved 3 mm to the right so that none of them reaches under the L_LINE copper.
 - Enclosure: the rear outlet slots moved to the low-voltage half of the top band (they sat behind the mains pads of R10, R11, D4 and U3), and one lid post moved 0.8 mm away from C5. README, design intent and review guide: board 63.5 mm, antenna cut-out 7.6 × 25.7 mm.
 
 ### Added
@@ -36,6 +38,15 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **U4 primary copper**: solid L_LINE and L_IN zones on both layers around U4 pins 1-8 (about 220 mm² in total, stitched with vias, solid pad connection) to spread the load current and the sensor's heat; Allegro's 60 A rating is measured on 1500 mm² of 4 oz copper.
 - **BOM fix**: the 10 nF line had an unquoted comma in its comment, which would have shifted the columns in JLCPCB's importer and left C8, C11 and C13 unplaced. Found by the independent review.
 - **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 98 solids of the assembled PCB: 0 mm³).
+
+## [firmware 1.6.1] — 2026-12-13
+
+Fixes from the third adversarial review.
+
+### Fixed
+- **False welded-contact alarm** after most openings under load. The RMS window (2.3 s) that held the opening mixed on and off reads and kept the current above 1 A for up to 2.3 s, long enough for the guard's weld check (1 s + 2 s). Simulated: alarm on 44-67 % of the openings at 2-7 A. The window in progress is now dropped when the relay opens (`load::restart()`), and so are the next two reads (up to 69 ms), while the contact parts and the arc runs to the next zero crossing; otherwise one read of a 10 A load could still raise the alarm.
+- **Cyclic routine with an OFF phase under 15 min never switched the compressor off.** The routine's OFF is automatic, so the guard waits up to 15 min for the compressor to stop drawing current; the next ON phase arrived first and cancelled it. Each phase now counts from the moment the contact actually reaches it.
+- **A failed mains sensor (U3, R10/R11) kept the relay open forever.** The ESP8266 has no battery and cannot outlive a real outage, so silence longer than 2 s means the sensor failed: the firmware falls back to "sensor absent" (as on v3.1: boot delay, minimum off time and operation limit still apply) and reports `mains.failed` in `GET /api/status` (latched until reboot). Three new pulses re-enable the protection.
 
 ## [firmware 1.6.0] — 2026-12-09
 

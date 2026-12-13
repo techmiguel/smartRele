@@ -6397,7 +6397,7 @@
 				)
 			)
 		)
-		(property "Value" "220uF 10V"
+		(property "Value" "220uF 16V"
 			(at 1.25 4.4 0)
 			(layer "F.Fab")
 			(uuid "5239e1a4-666b-4a37-8b3e-430094df48a9")
@@ -6442,7 +6442,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C105293"
+		(property "LCSC" "C2972622"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6454,7 +6454,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERR1AM221E07OT"
+		(property "MPN" "EKYA160ETD221MF11D"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6466,7 +6466,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "AISHI"
+		(property "Manufacturer" "Nippon Chemi-Con"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

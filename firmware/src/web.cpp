@@ -127,6 +127,7 @@ void handleStatus() {
   mn["sensed"] = mains::sensed();  // false on a v3.1 board (no U3): no mains-loss protection
   mn["present"] = mains::present();
   mn["losses"] = mains::losses();
+  mn["failed"] = mains::failed();  // U3 went silent with the ESP powered: mains-loss protection off
 
   JsonObject ld = doc["load"].to<JsonObject>();
   ld["sensed"] = load::sensed();  // false on a v3.1 board (no U4)

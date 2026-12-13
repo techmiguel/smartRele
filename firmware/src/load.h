@@ -14,6 +14,7 @@
 namespace load {
 
 void loop();
+void restart();  // drop the window in progress (relay just opened)
 bool sensed();  // U4 answers (ADC mean near VCC/2)
 float amps();   // RMS current of the load, A (0 below the noise floor)
 float va();     // apparent power at 120 V

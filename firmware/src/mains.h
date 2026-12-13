@@ -12,10 +12,14 @@
 namespace mains {
 
 constexpr uint32_t LOSS_MS = 40;  // 2.4 cycles at 60 Hz, 2 at 50 Hz: shorter cuts are ignored (CMP-14)
+// No battery: the ESP8266 cannot outlive a real outage this long, so a longer silence is a failed sensor
+// (U3, R10/R11 open). It then falls back to "absent" (as on v3.1) instead of holding the relay open forever.
+constexpr uint32_t FAIL_MS = 2000;
 
 void begin();
 bool sensed();   // pulses have been seen since boot (v3.2 board with U3 fitted)
 bool present();  // mains present (true when not sensed)
 uint32_t losses();  // outages counted since boot
+bool failed();      // the sensor went silent while the ESP stayed powered (latched until reboot)
 
 }  // namespace mains

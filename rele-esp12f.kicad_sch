@@ -7481,7 +7481,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220uF 10V"
+		(property "Value" "220uF 16V"
 			(at 168.91 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7535,7 +7535,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C105293"
+		(property "LCSC" "C2972622"
 			(at 166.37 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -7546,7 +7546,7 @@
 				)
 			)
 		)
-		(property "MPN" "ERR1AM221E07OT"
+		(property "MPN" "EKYA160ETD221MF11D"
 			(at 166.37 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -7557,7 +7557,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "AISHI"
+		(property "Manufacturer" "Nippon Chemi-Con"
 			(at 166.37 34.29 0)
 			(hide yes)
 			(show_name no)
