@@ -2,7 +2,19 @@
 params:
   # MH1/MH2 must match the M2 standoffs of enclosure/generate_enclosure.py (MH = (51.2, 8.4), (63.9, 2.6) from the bottom-left corner)
   mounting_holes: {drill_mm: 2.2, tol_mm: 0.1, expected: [[151.2, 140.6], [163.9, 146.4]]}
+  # Order: JLCPCB standard 2-layer, 1 oz, 1.6 mm, full PCBA (CLAUDE.md)
+  fab:
+    profile: jlcpcb-1-2-layer-standard
+  isolation:
+    barriers:
+      - name: mains to low voltage
+        a: {netclass: MAINS}
+        required_mm: 4.0
+        source: {kind: customer, ref: "rele-esp12f.kicad_dru rule 'Mains 110 VAC to low voltage' (4 mm), the board's design rule since v3.0",
+                 file: rele-esp12f.kicad_dru}
   # min_power_width_mm: 0.4
+  # D4 clamps the U3 LED: its cathode (/OPTO_A) sits at the LED forward voltage above /N on the half-cycle that conducts
+  net_voltages: {"/N": 0, "/OPTO_A": 1.2}
   # net_voltages: {"/VIN": 12}
   # mounting_holes: {drill_mm: 3.2, tol_mm: 0.1, expected: [[10, 10], [90, 10]]}
   # interface: {step_user_origin: "100x149mm"}

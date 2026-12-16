@@ -84,7 +84,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:22px 0 4px}
 <h1 id="name">SmartRele</h1>
 <div class="stage">
 <button id="pw" onclick="press()" aria-label="Encender o apagar"><svg class="ic"><use href="#i-pw"/></svg><b id="pwt">···</b></button>
-<div class="st"><small id="stl">Conectando</small><span id="stt">--:--</span></div>
+<div class="st"><small id="stl">Conectando</small><span id="stt">--:--</span><small id="pwr"></small></div>
 <button class="chip" id="chip" onclick="openSheet(st.timer.active?'tm':'cy')"><svg class="ic"><use id="chipi" href="#i-tm"/></svg><span id="chipt"></span></button>
 </div>
 <nav>
@@ -144,9 +144,11 @@ async function api(method,url,body,ok){let j=null;
 function render(){
  const b=$('pw');
  if(lost||!st){b.className='';$('pwt').textContent='···';$('stl').textContent=lost?'Sin conexión':'Conectando';return}
- const on=st.relay.on,e=dt();
+ const on=st.relay.intent,e=dt(); // the button acts on the request; the guard may hold the contact
  b.className=on?'go-off':'go-on';$('pwt').textContent=on?'OFF':'ON';b.setAttribute('aria-label',on?'Apagar':'Encender');
- $('stl').textContent=on?'Encendido':'Apagado';$('stt').textContent=clk(st.relay.since+e);
+ const HOLD={'power-on delay':'espera de arranque','min off':'reposo mínimo del compresor','ops limit':'límite de maniobras por hora','voltage':'sin red','lockout':'bloqueado'};
+ $('stl').textContent=on&&!st.relay.on?'Esperando · '+(HOLD[st.relay.hold]||st.relay.hold):(st.relay.on?'Encendido':'Apagado');$('stt').textContent=clk(st.relay.since+e);
+ const L=st.load;$('pwr').textContent=L&&L.sensed?L.amps.toFixed(2)+' A · ≈'+L.va+' W · '+(L.wh/1000).toFixed(2)+' kWh':'';
  if($('name').textContent!==st.name){$('name').textContent=st.name;document.title=st.name}
  let tt='',ct='';
  if(st.timer.active)tt={on:'Se enciende',off:'Se apaga',toggle:'Cambia'}[st.timer.action]+' en '+clk(st.timer.remaining-e);
@@ -154,7 +156,7 @@ function render(){
  const c=tt||ct;$('chip').classList.toggle('show',!!c);$('chipt').textContent=c;$('chipi').setAttribute('href',tt?'#i-tm':'#i-cy');
  $('tmsub').textContent=tt||'Elige el tiempo y qué hacer al terminar';$('tcancel').style.display=tt?'block':'none';
  $('cysub').textContent=ct||'Empieza encendido y se repite sin fin';$('cstop').style.display=ct?'block':'none';
- $('wst').textContent=st.wifi.connected?'Conectado a '+st.wifi.ssid+' · '+st.wifi.ip:'Sin red · punto de acceso '+st.wifi.apSsid;
+ $('wst').textContent=(st.wifi.connected?'Conectado a '+st.wifi.ssid+' · '+st.wifi.ip:st.wifi.ap?'Sin red · punto de acceso '+st.wifi.apSsid:'Sin red')+(st.espnow&&st.espnow.managed?' · controlado por LoadPilot (ESP-NOW)':'');
  $('fw').textContent='Firmware '+st.sys.fw+' · '+st.host+'.local';
 }
 async function refresh(){
@@ -163,8 +165,8 @@ async function refresh(){
  if(st&&!st.time.valid&&!timeSent){timeSent=true;fetch('/api/time',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({epoch:Math.floor(Date.now()/1000)})})}
 }
 async function press(){
- if(!st||lost||busy)return;busy=true;const a=st.relay.on?'off':'on';
- st.relay.on=!st.relay.on;st.relay.since=0;st.cycle.active=false;t0=Date.now();render(); // instant feedback; the next poll confirms
+ if(!st||lost||busy)return;busy=true;const a=st.relay.intent?'off':'on';
+ st.relay.intent=!st.relay.intent;st.relay.since=0;st.cycle.active=false;t0=Date.now();render(); // instant feedback; the next poll confirms
  await api('POST','/api/relay',{action:a});busy=false}
 // Wheel picker: a scroll-snapped column, one 44 px row per value
 function mkCol(id,max){const c=$(id);c.innerHTML='<p></p>'+Array.from({length:max+1},(_,i)=>'<div>'+p2(i)+'</div>').join('')+'<p></p>';
@@ -181,7 +183,7 @@ function closeSheet(){$('ov').classList.remove('open');document.querySelectorAll
 function startTimer(){const s=getW('th')*3600+getW('tmn')*60+getW('ts');if(!s)return toast('Elige un tiempo');
  api('POST','/api/timer',{seconds:s,action:tAct},'Temporizador iniciado').then(r=>{if(r)closeSheet()})}
 function startCycle(){const n=getW('cnh')*3600+getW('cnm')*60,f=getW('cfh')*3600+getW('cfm')*60;
- if(!n||!f)return toast('Cada fase necesita al menos 1 minuto');
+ if(n<300||f<300)return toast('Cada fase necesita al menos 5 minutos (protección del compresor)');
  api('POST','/api/cycle',{on:n,off:f},'Rutina iniciada').then(r=>{if(r)closeSheet()})}
 async function loadCfg(){try{const c=await(await fetch('/api/config')).json();
  $('cname').value=c.name;$('cpo').value=c.powerOn;if(!$('ws').value)$('ws').value=c.ssid;$('cap').value=$('cap').dataset.v=c.apSsid;

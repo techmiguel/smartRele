@@ -259,7 +259,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "1.1"
+      "sch_revision": "v3.2"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -625,6 +625,38 @@
       {
         "netclass": "PWR",
         "pattern": "/COIL_N"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "OPTO_R"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "OPTO_A"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/OPTO_R"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/OPTO_A"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "SNUB"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/SNUB"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "L_LINE"
+      },
+      {
+        "netclass": "MAINS",
+        "pattern": "/L_LINE"
       }
     ]
   },
@@ -769,7 +801,7 @@
         "uuid": "2bc7fdd5-e0b8-5177-947a-0cf10754ccba"
       }
     ],
-    "used_designators": "#PWR35-36,SW3-4",
+    "used_designators": "#PWR35-36,SW3-4,C14,R16",
     "variants": []
   },
   "sheets": [

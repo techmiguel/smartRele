@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.3.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.6.1 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.
@@ -16,6 +16,7 @@ Push button SW1 does not control the relay in this version: it only erases the W
 | GPIO5 | Relay K1 (through Q1) and red LED D2 | High |
 | GPIO4 | Blue LED D3 (Wi-Fi status) | High |
 | GPIO0 | Push button SW1 (R3 to 3.3 V) | Low |
+| GPIO14 | Mains sensor U3 (EL817, R12 to 3.3 V), v3.2 boards only | Low on each positive half-cycle |
 
 Pins checked against the schematic netlist. R7 (10 kΩ to GND) keeps the relay open while GPIO5 is high-impedance (reset, boot and flashing); the firmware also drives the pin low as its very first instruction.
 
@@ -79,6 +80,8 @@ Once the device is on the network there are two options, both protected by the a
 pio run -e esp12f_ota -t upload --upload-port smartrele-xxxxxx.local
 ```
 
+- **LoadPilot** (v1.4 or later already installed): send the `.bin` to the LoadPilot Telegram bot and pick the relay. It travels over ESP-NOW and is checked by the relay before it is installed (see [LoadPilot master over ESP-NOW](#loadpilot-master-over-esp-now-v14)).
+
 The relay keeps its state while the update is written. The restart that follows briefly releases it, and then the *state at power-up* setting (or the cyclic routine, if it was active) is applied.
 
 ## Getting started
@@ -97,7 +100,9 @@ The relay keeps its state while the update is written. The restart that follows 
 
 `XXXXXX` is the chip ID in hexadecimal, different on every board. The access point name (1–32 characters) and password (8–63 characters) can be changed under *Ajustes → Wi-Fi propia del relé*; the device restarts to apply them.
 
-If the network is unavailable for 60 s, the access point opens again (the device keeps retrying the network) so the settings can be changed. It closes as soon as the network is back and nobody is connected to it.
+If the network is unavailable for a minute and no LoadPilot master is managing the relay, the access point opens again so the settings can be changed. It closes as soon as the network (or a master) is back and nobody is connected to it. A **short press on SW1 (1–3 s)** opens it for 10 minutes at any time.
+
+Without the network for a minute, the device stops searching for it in a loop (each search hops across every channel and would deafen ESP-NOW): it listens on the router's last channel once a minute and reconnects as soon as it is back, with a full attempt every 10 minutes in case the router changed channel.
 
 **Erasing the Wi-Fi network**: hold SW1 for **8 s** (from 3 s on, the blue LED blinks very fast). The device restarts in access point mode, with the default name and password `smartrele`. Schedules and the admin password are kept; to erase everything use `POST /api/factory-reset`.
 
@@ -105,14 +110,38 @@ If the network is unavailable for 60 s, the access point opens again (the device
 
 | Pattern | Meaning |
 |---|---|
-| Steady | Connected to the Wi-Fi network |
-| Short flash every second | Looking for the network |
+| Steady | Connected to the Wi-Fi network, or managed by a LoadPilot master over ESP-NOW |
+| Short flash every second | Looking for the network or the master |
 | Fast blink (2 Hz) | Setup access point active |
 | Very fast blink | SW1 held: at 8 s the network is erased |
 
 The red LED (D2) is wired in parallel with the relay driver: lit = relay closed.
 
 ## Behaviour
+
+### Compressor protection (v1.5)
+
+Every command goes through a compressor guard (`lib/guard`, tested with `pio test -e native`). It can delay a start, never skip a protection, and it keeps the last request: the relay closes as soon as every condition holds.
+
+| Rule | Value |
+|---|---|
+| Minimum off time after any stop | 5 min |
+| Delay after boot or after a mains cut | 5 min |
+| Minimum on time (automatic commands: timer, routine, schedules, LoadPilot) | 2 min |
+| Starts per hour | 6 at most |
+| Mains cut (v3.2 board) | relay released within 40 ms, then the 5 min delay restarts |
+| Locked rotor (v3.2, U4) | > 14 A for 4 s: open |
+| Repeated trips (v3.2, U4) | 3 locked-rotor or overload trips in 1 h lock the relay open until the board restarts (*Ajustes* → restart, `POST /api/reboot` or a power cycle) |
+| Overload (v3.2, U4) | > 12 A for 60 s: open |
+| Welded contact (v3.2, U4) | > 1 A flowing from 1 s after opening, for 2 s: alarm, kept until the board restarts |
+| Automatic OFF (v3.2, U4) | waits up to 15 min for the current to drop below 0.5 A (the thermostat stopped the compressor), so the contact opens with no arc |
+
+Manual commands from the web page or the API open the relay at once; switching on still waits for the rules above. The web page shows "Esperando · …" with the reason while a start is pending, and `GET /api/status` reports it in `relay.intent` (requested state), `relay.on` (contact), `relay.hold`, `relay.alarms` and `relay.operations`, plus `mains.sensed`, `mains.present` and `mains.losses`, and `load.sensed`, `load.amps`, `load.va` (apparent power at 120 V) and `load.wh` (since boot).
+
+The current comes from U4 (ACS724, ±20 A): the ADC is read once every 23 ms from an SDK timer (never in bursts: frequent `analogRead()` calls disturb the ESP8266 Wi-Fi) and every 100 reads (2.3 s) the RMS of the AC part is taken, so the sensor offset cancels. 23 ms is not a multiple of the mains period, so the reads sweep the whole cycle (equivalent-time sampling); simulated error within 3 % with 1 ms timer jitter. The scale is nominal (±5 %): check it against a clamp meter. The sensor clips at 20 A, so a locked rotor reads about 15-19 A and the stall level is 14 A. No voltage is measured: power is apparent, at 120 V nominal.
+
+The mains sensor exists only on v3.2 boards. On a v3.1 board GPIO14 never toggles, `mains.sensed` stays `false` and the cut detection is off: a cut that resets the ESP still gets the 5 min boot delay, but a short cut that the HLK-PM01 rides through restarts the compressor at once. A v3.1 board has no current sensor (`load.sensed` is `false`, 0 A), so stall, overload and welded-contact protection are not available there.
+
 
 ### Priorities between automations
 
@@ -149,10 +178,22 @@ The timer does **not** survive a restart. Schedules, the cyclic routine and the 
 | Parameter | Range |
 |---|---|
 | Timer | 1 s – 7 days |
-| Cyclic routine phase | 5 s – 24 h |
+| Cyclic routine phase | 5 min – 24 h (compressor minimum off time) |
 | Schedules | 16 |
 
-The 5 s minimum per phase prevents absurdly fast switching, but it is not enough for the relay to last: the Omron datasheet guarantees **50,000–100,000 electrical operations** at rated load (depending on the model). A 5 s ON / 5 s OFF routine makes 360 operations per hour and would use up 50,000 in less than a week; a 10 min ON / 50 min OFF routine would take more than five years. Choose phases as long as the application allows.
+The 5 min minimum per phase protects the compressor (before v1.5 it was 5 s). The relay also wears: the Omron datasheet guarantees **50,000–100,000 electrical operations** at rated load (depending on the model). A 5 min ON / 5 min OFF routine makes 6 operations per hour and would use up 50,000 in about a year; a 10 min ON / 50 min OFF routine would take more than five years. Choose phases as long as the application allows.
+
+## LoadPilot master over ESP-NOW (v1.4)
+
+A [LoadPilot](https://github.com/techmiguel/loadpilot) master can control the relay over **ESP-NOW**, with or without a router: no access point is needed between them.
+
+- **Pairing**: nothing to configure. The relay announces itself with its host name (`smartrele-xxxxxx`), its name and its IP, and the master matches it with its own configuration. The **admin password** of the relay must be the "relay password" set in LoadPilot: every packet is authenticated with it (HMAC-SHA256, one-time nonces, so recorded packets cannot be replayed). A relay without a password accepts any master, as the REST API does.
+- **Channel**: the master's (that is, the router's when it is connected). When the relay stops hearing the master for 75 s it looks for it: on its own channel if it is connected to a router, otherwise by trying channels 1–13 (about 2 s).
+- **Commands**: the same ones LoadPilot sends over HTTP (off, on, cyclic routine, on for a time), with the same meaning. A command repeated because its reply was lost is not run twice. Changes made from the web interface still work; LoadPilot sees them as manual changes.
+- **Firmware updates from the master**: LoadPilot sends the image in 200-byte pieces. The relay installs it only if the size and SHA-256 match, it is an ESP8266 image and it carries the `SMARTRELE-FW:esp12f:<version>` mark; otherwise it is discarded, and so it is if the master stops sending for 20 s. Then the relay restarts and announces the new version.
+- `GET /api/status` has an `espnow` section: `managed` (a master was heard in the last 5 minutes), `master` (its address), `ago` (seconds since), `searching`, `ota` and `invalid` (packets rejected, for example signed with another password).
+
+The protocol code is shared with LoadPilot and lives in `lib/lplink/`: it is edited only in LoadPilot and copied here with its `scripts/sync_lplink.py`. `pio test -e native` checks that the copy matches `lib/lplink/SOURCE`.
 
 ## REST API
 
@@ -195,13 +236,16 @@ Changing the admin password or the access point name or password restarts the de
 - **Always set an admin password.** Without it, anyone on the network (or on the access point, whose password is public) can switch the relay.
 - The web interface uses plain HTTP. Digest authentication does not send the password in clear text, but the rest of the traffic is unencrypted: use it only on your local network and do not expose it to the Internet by forwarding ports on the router.
 - Passwords are stored unencrypted in the module flash. Anyone with physical access to the board can read them.
+- ESP-NOW packets are authenticated with the admin password but not encrypted: someone nearby can see the relay state, not change it. Without an admin password, any LoadPilot master in range can control the relay.
 - **Never connect the serial adapter to J3 while the board is connected to the mains.**
 
 ## Layout
 
 ```
 firmware/
-├── platformio.ini     esp12f (serial) and esp12f_ota (network) environments
+├── platformio.ini     esp12f (serial), esp12f_ota (network) and native (tests) environments
+├── lib/lplink/        ESP-NOW protocol shared with LoadPilot (copy, do not edit here)
+├── test/              tests of that copy on a PC
 └── src/
     ├── main.cpp       Start-up and main loop
     ├── board.h        Pin assignment
@@ -209,6 +253,7 @@ firmware/
     ├── relay.*        Relay, timer and cyclic routine
     ├── scheduler.*    Time (NTP / time zone) and weekly schedules
     ├── network.*      Wi-Fi, access point, captive portal, mDNS, OTA, LED and SW1
+    ├── espnow_link.*  ESP-NOW link with a LoadPilot master (commands and firmware updates)
     ├── web.*          HTTP server and REST API
     └── web_ui.h       Embedded web interface
 ```

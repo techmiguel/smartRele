@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.5"
     },
-    "CreationDate": "2026-10-08T10:00:34-04:00"
+    "CreationDate": "2026-12-12T16:49:08-04:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -15,7 +15,7 @@
     },
     "Size": {
       "X": 66.55,
-      "Y": 49.05
+      "Y": 63.55
     },
     "LayerNumber": 2,
     "BoardThickness": 1.6,
@@ -46,6 +46,11 @@
     {
       "Path": "rele-esp12f-F_Paste.gtp",
       "FileFunction": "SolderPaste,Top",
+      "FilePolarity": "Positive"
+    },
+    {
+      "Path": "rele-esp12f-B_Paste.gbp",
+      "FileFunction": "SolderPaste,Bot",
       "FilePolarity": "Positive"
     },
     {

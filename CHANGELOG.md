@@ -2,6 +2,88 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [v3.2] — 2026-12-09
+
+Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The clearance rules are unchanged; the board grows 5 mm to hold the load snubber, and the enclosure grows with it.
+
+### Single-sided assembly (2026-12-12)
+- **All parts on the top side.** The 11 bottom-side SMD parts (U3, D4, R10, R11, R12, C11, U4, C12, R14, R15, C13) move to the top, so JLCPCB assembles one side only: at the published Standard PCBA rates that saves the second-side setup and stencil (about 34 USD per order), and the order may now qualify for Economic PCBA (not confirmed: JLCPCB's comparison page is offline). The bare-board price does not change (still under 100 × 100 mm).
+- **Board 66.5 × 63.5 mm** (was 54 mm): a 7 mm band along the top edge, above PS1 and the ESP-12F, holds the mains sensor (U3 straddles the mains / low-voltage boundary) and the ADC divider R14/R15/C13 next to the TOUT pin; GPIO14 and TOUT now reach their parts on F.Cu in a few millimetres. The bottom edge moved 2.5 mm down so that U4 fits under K1 on the top side; J1, its slots and the L_LINE copper moved with it.
+- **U4 primary connected reversed** (pins 1-4 = L_IN on the K1 side, 5-8 = L_LINE on the J1 side): on the top side the package is mirrored, and this keeps the current path of the reviewed layout. The firmware uses the RMS of the AC current, so the sign of the reading does not matter.
+- Same rules and margins: DRC 0 errors with schematic parity; mains to GND pours measured 4.50 mm minimum on both layers; U4 primary copper about 241 mm² (was 220). The enclosure is regenerated for the new size, and the lid post that sat above the new U4 position moved to a free spot. The bottom-side notes below describe the earlier layout.
+- CPL rotations unchanged after an adversarial review. Matching each KiCad footprint against the EasyEDA footprint of its LCSC code asked to turn U4, and also U2, Q1, U1 and J3. The v3.1 boards came back correctly assembled with those four as they are, so that method does not hold for this board. Rule kept: CPL rotation = KiCad rotation, except K1. U4 (new) is to be confirmed in the viewer.
+- **C1 is now a Nippon Chemi-Con KYA 220 µF 16 V** (EKYA160ETD221MF11D, C2972622; same Ø6.3 mm / 2.5 mm footprint, 11 mm tall): 5000 h at 105 °C per its datasheet (the JLCPCB listing says 10 000 h), about 110 000 h (12 years) at 60 °C inside the enclosure. The AISHI ERR1AM221E07OT was rated 2000 h: about 45 000 h (5 years), short of 10 years of continuous use. Still an aluminium electrolytic, as Hi-Link specifies for the HLK-PM01 output (a low-ESR polymer part was considered and dropped for that reason). Third adversarial review.
+- Enclosure: the front inlet slots now go through the PCB ledge behind the wall; they stopped at the wall and were blind, so air could only leave. Still 1.5 mm wide, and moved 3 mm to the right so that none of them reaches under the L_LINE copper.
+- Enclosure: the rear outlet slots moved to the low-voltage half of the top band (they sat behind the mains pads of R10, R11, D4 and U3), and one lid post moved 0.8 mm away from C5. README, design intent and review guide: board 63.5 mm, antenna cut-out 7.6 × 25.7 mm.
+
+### Added
+- **Mains-loss sensor**: U3 EL817 optocoupler fed from L_F through R10 + R11 (2 × 47 kΩ 2512, 1 W 200 V) to N, with D4 (1N4148W) antiparallel to its LED; the transistor pulls GPIO14 low once per positive half-cycle (R12 10 kΩ to 3.3 V). If no pulse arrives for 40 ms, the firmware drops the relay and restarts the 5 min start-up delay. This covers short cuts that the HLK-PM01 rides through without resetting the ESP-12F, after which the compressor would otherwise restart against head pressure and stall. About 2 mA peak and 93 mW per resistor at 132 VAC.
+- The five parts sit on the **bottom side** under PS1: on the top side there is only a 4.75 mm band between F1/RV1 and L_OUT, which cannot hold them with the board's own rules. They keep all of them: 4 mm mains to low voltage (measured minimum 5.06 mm) and 2 mm between mains nets (2.81 mm). The only exception is a custom DRC rule for OPTO_A–N (U3 pins 1–2, 0.76 mm apart): the LED and D4 clamp that pair to 1.2 V or less. Assembly at JLCPCB becomes two-sided (extra cost for the second side); B.Paste is now part of the Gerber set.
+
+### Pre-order review
+- The low-voltage copper pours keep 4.5 mm from mains copper (new custom rule, pours only). KiCad had filled the B.Cu GND pour at exactly 4.00 mm from R11, so etching tolerance could take the gap below the 4 mm rule. Measured gap is now 4.40 mm; tracks and pads keep the 4 mm rule.
+- R10 and R11 moved 0.5 mm in X (CPL updated). The L_F via moved 0.7 mm away from R10 pad 1: after that move its drill sat inside the pad opening, where solder would wick into the hole.
+- CPL: bottom-side rotations converted with `(180 − KiCad angle) mod 360` (U3 0 → 180); to be confirmed in the JLCPCB viewer. U3 gets a pin-1 dot on B.SilkS.
+- K1 footprint description synced with the schematic (parity check clean).
+- Verification files: pin map for U3, D4 and GPIO14; the 4 mm mains barrier and the JLCPCB profile declared in `requirements.yaml`; the intentional choices (bottom-side sensor, OPTO_A–N rule, no fiducials or test points) recorded in `design_intent.md`. The kicad-verify gate passes with 0 failures.
+
+- **RC snubber across the load** (N → R13 → SNUB → C10 → L_OUT): R13 100 Ω 2512 1 W (UNI-ROYAL 25121WF1000T4E, C35218; 200 V working, 500 V overload) and C10 100 nF X2 310 VAC film capacitor (KNSCHA MPX104K31B4KN20600, C489100, P 7.5 mm), both on the top side next to the N track. When the contact opens on the compressor's inductive current, that current keeps flowing into C10 instead of forcing an arc across the contact, which reduces contact erosion and the radiated noise. Across the load rather than across the contact: with the relay off there is no voltage on the snubber, so **nothing leaks to the load** and the isolation slots really separate the relay input from its output. JLCPCB has no X2 capacitor in SMD, so C10 is THT. Ratings at 120 VAC 60 Hz with the relay on: 4.5 mA through the snubber, 2 mW in R13; when the contact closes, C10 charges through R13 with about 1.7 A peak and 1.4 mJ. SNUB is in the MAINS netclass: measured >= 2.50 mm to the other mains nets and >= 4.5 mm to the low-voltage pours. L_OUT now runs from the K1 contact column along y 138.5 to J1, which frees the band next to the N track.
+- **C11 10 nF on the optocoupler output** (MAINS_SENSE to GND, 0603 X7R, C57112, bottom side next to U3): with R12 10 kΩ it filters spikes coupled from relay and compressor switching (100 µs) without touching the mains pulses, which last milliseconds. A spurious edge during a real mains cut would otherwise delay the loss detection.
+- **F1 now T1A** (Reomax MTS1100A, C2762403, same series and footprint, melting I²t 5.77 A²s), the external fuse Hi-Link recommends for the HLK-PM01 (1 A/250 VAC slow-blow); the 500 mA part sat below that recommendation. Previous check, against the MTS0500A (2.34 A²s): HLK-PM01 inrush <= 10 A. Assuming 2 ms (duration not stated by Hi-Link), the pulse is about 0.2 A²s, 8.5 % of the melting I²t. The compressor current does not flow through F1.
+- **Isolation slots** (1 mm routed, on Edge.Cuts) separating the relay output from its input: on both sides of the J1 OUT pin (N | OUT and OUT | L) and between the K1 contact columns (NO = L_OUT, COM = L_IN). The surface path between L_IN and L_OUT grows from 2.25 mm to 3.0 mm, now enforced by a creepage DRC rule (>= 3 mm); the shortest remaining path runs above the K1 slot, where the L_IN feed to F1 crosses. Mains copper keeps >= 0.5 mm to the board edge and the slots (new rule). With the snubber across the load, nothing bridges the open contact.
+- **EN/RST timing to the ESP8266 datasheet** (Table 5-2: EXT_RSTB and CHIP_EN rise in ≤ 2 ms, CHIP_EN high ≥ 0.1 ms after EXT_RSTB): C7 (EN) 100 nF → 47 nF (C1622) and C8 (RST) 100 nF → 10 nF (C57112). With 10 kΩ the 10-90 % rise was 2.2 ms on both pins and they rose together; now EN 1.0 ms and RST 0.22 ms, EN crossing mid-rail about 0.26 ms after RST.
+- **C1 220 µF** (was 470 µF; AISHI ERR1AM221E07OT, C105293, same 6.3 mm footprint, 105 °C): Hi-Link recommends 100-220 µF on the HLK-PM01 output; more can upset its start-up and overload detection.
+- **R9 100 Ω** (was 220 Ω, C22775 Basic): the blue LED D3 (GL0603UB01, Vf 2.6-2.9 V) got 2 mA or less from 3.3 V and could look very dim; now 4-7 mA, under the 12 mA GPIO limit.
+- **Load current sensor** U4 ACS724KMATR-20AB-T (Allegro, C459326, SOIC-16W, bottom side under K1): a Hall sensor whose 0.85 mΩ primary is in series with L between J1 and K1 (new net L_LINE = J1 L to U4 IP+; L_IN = U4 IP- to K1 and F1). Drop 8.5 mV and 85 mW at 10 A; rated 60 A continuous, so the compressor start (35-55 A for a few hundred ms) only costs millivolts and a few watts for that time. Isolation inside the package: 4.8 kVrms, 8.2 mm creepage between the primary and the signal pins. Output 100 mV/A around 2.5 V (±20 A range): R14 47k / R15 10k scale it to the ESP8266 ADC (0-1 V), C13 10 nF filters it (1.9 kHz), C12 100 nF decouples VCC. The inrush peak saturates at 20 A, so it is not measured, only the running current. No voltage measurement: firmware reports apparent power at the nominal 120 V. Custom DRC rule: 0.2 mm between L_LINE and L_IN (the two ends of the 0.85 mΩ primary, mV apart; U4 pins 4-5 are 0.67 mm apart). Mains to low-voltage clearances unchanged (4 mm, pours 4.5 mm); enclosure interference with the 103 solids of the assembled PCB: 0 mm³.
+- **U4 primary copper**: solid L_LINE and L_IN zones on both layers around U4 pins 1-8 (about 220 mm² in total, stitched with vias, solid pad connection) to spread the load current and the sensor's heat; Allegro's 60 A rating is measured on 1500 mm² of 4 oz copper.
+- **BOM fix**: the 10 nF line had an unquoted comma in its comment, which would have shifted the columns in JLCPCB's importer and left C8, C11 and C13 unplaced. Found by the independent review.
+- **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 98 solids of the assembled PCB: 0 mm³).
+
+## [firmware 1.6.1] — 2026-12-13
+
+Fixes from the third adversarial review.
+
+### Fixed
+- **False welded-contact alarm** after most openings under load. The RMS window (2.3 s) that held the opening mixed on and off reads and kept the current above 1 A for up to 2.3 s, long enough for the guard's weld check (1 s + 2 s). Simulated: alarm on 44-67 % of the openings at 2-7 A. The window in progress is now dropped when the relay opens (`load::restart()`), and so are the next two reads (up to 69 ms), while the contact parts and the arc runs to the next zero crossing; otherwise one read of a 10 A load could still raise the alarm.
+- **Cyclic routine with an OFF phase under 15 min never switched the compressor off.** The routine's OFF is automatic, so the guard waits up to 15 min for the compressor to stop drawing current; the next ON phase arrived first and cancelled it. Each phase now counts from the moment the contact actually reaches it.
+- **A failed mains sensor (U3, R10/R11) kept the relay open forever.** The ESP8266 has no battery and cannot outlive a real outage, so silence longer than 2 s means the sensor failed: the firmware falls back to "sensor absent" (as on v3.1: boot delay, minimum off time and operation limit still apply) and reports `mains.failed` in `GET /api/status` (latched until reboot). Three new pulses re-enable the protection.
+
+## [firmware 1.6.0] — 2026-12-09
+
+### Added
+- **Load current and power** (`src/load.*`, v3.2 boards with U4): the ADC is read once every 23 ms from an SDK timer and every 100 reads (2.3 s) the RMS of the AC part is taken (offset cancels, no zero calibration). No bursts and no blocking: frequent `analogRead()` calls disturb the ESP8266 Wi-Fi. 23 ms is not a multiple of the 16.7/20 ms mains period, so the reads sweep the whole cycle; simulated error within 3 % with 1 ms timer jitter. `GET /api/status` gets a `load` section (`sensed`, `amps`, `va` at 120 V, `wh` since boot) and the web page shows it under the timer. Nominal scale (±5 %), to be checked against a clamp meter. The current also feeds the compressor guard: stall trip above 14 A for 4 s (U4 clips at ±20 A, so a locked rotor reads about 15-19 A; the inrush is over well before 4 s), overload above 12 A for 60 s, welded-contact alarm (current with the relay open), and automatic OFF commands wait up to 15 min for the compressor to stop so the contact opens with no current. v3.1 boards (no U4) keep reading 0 A and behave as in 1.5.0.
+
+## [firmware 1.5.0] — 2026-12-09
+
+### Added
+- **Compressor guard** (`lib/guard`, shared with the v5 firmware; native tests): every command goes through it. 5 min minimum off time, 5 min delay after boot or a mains cut, 2 min minimum on time for automatic commands, at most 6 starts per hour. A start is delayed, not lost.
+- Mains-loss detection on GPIO14 (v3.2 boards): relay released within 40 ms from a 10 ms timer interrupt, independent of the main loop. On v3.1 boards the sensor stays "absent" and the rest of the guard still applies.
+- `GET /api/status`: `relay.intent`, `relay.hold`, `relay.alarms`, `relay.operations` and a `mains` section. The web page shows why the relay is waiting.
+
+### Changed
+- Cyclic routine: each phase is at least 5 min (it was 5 s).
+- GPIO14 uses the internal pull-up, so on v3.1 boards (no R12) a floating pin cannot fake mains pulses. The loss check reads the last-edge time once, so an edge arriving during the check cannot cause a false mains loss.
+- `relay.on` is the contact state; the requested state is `relay.intent`.
+
+## [firmware 1.4.1] — 2026-11-29
+
+### Changed
+- Shared ESP-NOW library synced with LoadPilot 0.3.1: SHA-256 table in flash (256 B less RAM). Same protocol and behaviour; installing it is optional.
+
+## [firmware 1.4.0] — 2026-11-29
+
+### Added
+- **ESP-NOW link with a LoadPilot master**: on/off, cyclic routine and "on for a time" commands, and status, with or without a router. Packets are authenticated with the admin password (HMAC-SHA256 with one-time nonces, so recorded packets cannot be replayed), and a command repeated after a lost reply is not run twice. Pairing is automatic by host name, name or IP; the relay looks for the master on every channel when it stops hearing it. Protocol shared with LoadPilot in `firmware/lib/lplink/` (a checked copy).
+- **Firmware updates from LoadPilot over ESP-NOW**, installed only if size, SHA-256, ESP8266 image header and the `SMARTRELE-FW:esp12f:<version>` mark match; otherwise the image is discarded.
+- Short press on SW1 (1–3 s): access point open for 10 minutes.
+- `GET /api/status`: `espnow` section and `wifi.retrying` / `wifi.channel`. The web page says when LoadPilot controls the relay.
+- `pio test -e native`: tests of the shared protocol copy (including that it was not edited here).
+
+### Changed
+- Without the network for a minute, the station stops searching in a loop (it would deafen ESP-NOW): it listens on the router's channel once a minute and does a full attempt every 10 minutes.
+- The access point opens only when nobody manages the relay (no network configured, or no network and no master heard for 5 minutes), and always on the current channel.
+- Modem sleep stays off (ESP-NOW hears nothing while the modem sleeps).
+
 ## [enclosure] — 2026-11-15
 
 ### Fixed

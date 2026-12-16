@@ -5,6 +5,9 @@
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
 
+#include "espnow_link.h"
+#include "load.h"
+#include "mains.h"
 #include "network.h"
 #include "relay.h"
 #include "scheduler.h"
@@ -112,6 +115,25 @@ void handleStatus() {
   r["on"] = relay::isOn();
   r["source"] = relay::lastSource();
   r["since"] = relay::secondsSinceChange();
+  r["intent"] = relay::intent();
+  const guard::Guard& g = relay::guardState();
+  static const char* const HOLDS[] = {"none", "lockout", "meter", "voltage", "power-on delay",
+                                      "min off", "ops limit", "min on", "soft off"};
+  r["hold"] = HOLDS[int(g.hold())];  // why the contact differs from the request
+  r["alarms"] = g.alarms();          // guard::Alarm bits
+  r["operations"] = g.operations();
+
+  JsonObject mn = doc["mains"].to<JsonObject>();
+  mn["sensed"] = mains::sensed();  // false on a v3.1 board (no U3): no mains-loss protection
+  mn["present"] = mains::present();
+  mn["losses"] = mains::losses();
+  mn["failed"] = mains::failed();  // U3 went silent with the ESP powered: mains-loss protection off
+
+  JsonObject ld = doc["load"].to<JsonObject>();
+  ld["sensed"] = load::sensed();  // false on a v3.1 board (no U4)
+  ld["amps"] = roundf(load::amps() * 100) / 100;
+  ld["va"] = roundf(load::va());   // apparent power at 120 V
+  ld["wh"] = roundf(load::wh() * 10) / 10;  // since boot
 
   JsonObject t = doc["timer"].to<JsonObject>();
   t["active"] = relay::timerActive();
@@ -160,6 +182,19 @@ void handleStatus() {
   }
   w["ap"] = network::apActive();
   w["apSsid"] = network::apSsid();
+  w["retrying"] = network::staRetrying();
+  w["channel"] = WiFi.channel();
+
+  JsonObject e = doc["espnow"].to<JsonObject>();
+  e["managed"] = espnow::managed();
+  String master = espnow::masterMac();
+  if (master.length()) {
+    e["master"] = master;
+    e["ago"] = espnow::lastHeardS();
+  }
+  e["searching"] = espnow::searching();
+  e["ota"] = espnow::otaActive();
+  e["invalid"] = espnow::invalidPackets();
 
   JsonObject s = doc["sys"].to<JsonObject>();
   s["fw"] = FW_VERSION;
@@ -198,7 +233,7 @@ void handleCycleStart() {
   JsonDocument doc;
   if (!parseBody(doc)) return;
   if (!relay::startCycle(doc["on"] | 0UL, doc["off"] | 0UL))
-    return sendError(400, F("Each phase between 5 s and 24 h"));
+    return sendError(400, F("Each phase between 5 min and 24 h"));
   sendOk(F("Routine started"));
 }
 
@@ -271,6 +306,7 @@ void handleConfigSet() {
     const char* n = doc["name"];
     if (!*n || strlen(n) >= sizeof(settings.deviceName)) return sendError(400, F("Name must be 1 to 32 characters"));
     strlcpy(settings.deviceName, n, sizeof(settings.deviceName));
+    espnow::setName(settings.deviceName);
   }
   if (doc["tz"].is<const char*>()) {
     const char* tz = doc["tz"];
