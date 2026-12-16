@@ -39,6 +39,13 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **BOM fix**: the 10 nF line had an unquoted comma in its comment, which would have shifted the columns in JLCPCB's importer and left C8, C11 and C13 unplaced. Found by the independent review.
 - **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 98 solids of the assembled PCB: 0 mm³).
 
+## [firmware 1.6.3] — 2026-12-16
+
+### Security
+- **The admin password is now required.** Without one the device is in setup mode: the page opens on *Ajustes* and asks for it, and only the status, the settings (to set the password), and the browser time answer. The relay, timers, routines, schedules, Wi-Fi, restart, factory reset and the `/update` page reply 403 until it is set, and ArduinoOTA does not start. Before, an empty password left all of them open.
+- Not changed: the setup access point keeps the public password `smartrele`, and ESP-NOW from a LoadPilot master still works without a password. A password derived from the chip ID would not be secret (the ID is in the access point name), and a random one needs a printed label: left for a later board revision.
+- LoadPilot masters that control the relay over HTTP need the relay password configured (they already send it with Digest when set).
+
 ## [firmware 1.6.2] — 2026-12-16
 
 ### Added
