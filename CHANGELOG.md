@@ -2,6 +2,11 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [firmware 1.4.3] — 2026-12-16
+
+### Added
+- Optional built-in admin password, used while none has been set: build with `PLATFORMIO_BUILD_FLAGS='-D SMARTRELE_ADMIN_PASS=\"...\"'`. Without the flag nothing changes. Never commit a real password.
+
 ## [firmware 1.4.1] — 2026-11-29
 
 ### Changed
