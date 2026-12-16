@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.6.1 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.6.2 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.

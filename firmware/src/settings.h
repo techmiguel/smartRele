@@ -5,6 +5,11 @@
 
 constexpr uint8_t MAX_SCHEDULES = 16;
 
+// Admin password used while none has been set. Pass it at build time; never commit a real one.
+#ifndef SMARTRELE_ADMIN_PASS
+#define SMARTRELE_ADMIN_PASS ""
+#endif
+
 enum class RelayAction : uint8_t { Off = 0, On = 1, Toggle = 2 };
 enum class PowerOnMode : uint8_t { Off = 0, On = 1, Last = 2 };
 
@@ -30,7 +35,7 @@ struct Settings {
   char wifiPass[65] = "";
   char apSsid[33] = "";      // own access point; empty = "SmartRele-XXXXXX"
   char apPass[64] = "";      // own access point; empty = network::AP_PASSWORD
-  char adminPass[33] = "";   // empty = web and OTA without password (not recommended)
+  char adminPass[33] = SMARTRELE_ADMIN_PASS;   // empty = web and OTA without password (not recommended)
   char tz[64] = "UTC0";      // POSIX time zone, e.g. "COT5" or "CET-1CEST,M3.5.0,M10.5.0/3"
   char ntpServer[48] = "pool.ntp.org";
   PowerOnMode powerOn = PowerOnMode::Off;

@@ -61,7 +61,8 @@ void load() {
   copyStr(settings.wifiPass, sizeof(settings.wifiPass), doc["pass"] | "");
   copyStr(settings.apSsid, sizeof(settings.apSsid), doc["apSsid"] | "");
   copyStr(settings.apPass, sizeof(settings.apPass), doc["apPass"] | "");
-  copyStr(settings.adminPass, sizeof(settings.adminPass), doc["admin"] | "");
+  const char* admin = doc["admin"] | "";
+  if (*admin) copyStr(settings.adminPass, sizeof(settings.adminPass), admin);  // else keep the built-in one
   copyStr(settings.tz, sizeof(settings.tz), doc["tz"] | "UTC0");
   copyStr(settings.ntpServer, sizeof(settings.ntpServer), doc["ntp"] | "pool.ntp.org");
   uint8_t pm = doc["powerOn"] | 0;

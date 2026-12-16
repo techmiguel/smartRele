@@ -39,6 +39,11 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **BOM fix**: the 10 nF line had an unquoted comma in its comment, which would have shifted the columns in JLCPCB's importer and left C8, C11 and C13 unplaced. Found by the independent review.
 - **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 98 solids of the assembled PCB: 0 mm³).
 
+## [firmware 1.6.2] — 2026-12-16
+
+### Added
+- Optional built-in admin password, used while none has been set: build with `PLATFORMIO_BUILD_FLAGS='-D SMARTRELE_ADMIN_PASS=\"...\"'`. Without the flag nothing changes. Never commit a real password.
+
 ## [firmware 1.6.1] — 2026-12-13
 
 Fixes from the third adversarial review.
