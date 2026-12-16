@@ -8448,7 +8448,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "docs/datasheets/everlight_el817_C2912100.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C2912100.html"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)

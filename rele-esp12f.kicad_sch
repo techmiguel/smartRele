@@ -13269,7 +13269,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "docs/datasheets/everlight_el817_C2912100.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C2912100.html"
 			(at 214.63 125.73 0)
 			(hide yes)
 			(show_name no)
