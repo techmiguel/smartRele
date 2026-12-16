@@ -71,7 +71,7 @@ Cada bloque tiene cuatro partes:
 
   Eso sería otra variante; esta no.
 - J1 está homologado para 18 A, más que la carga. No es el límite.
-- **F1 frente al pico de arranque de PS1** (datasheets en `docs/datasheets/`): F1 funde con 2,34 A²s; la HLK-PM01 pide ≤ 10 A al enchufar. Suponiendo 2 ms (Hi-Link no da la duración), el pulso son unos 0,2 A²s, el 8,5 % de lo que funde F1. Hi-Link recomienda 1 A lento; 0,5 A también sirve y protege mejor la fuente.
+- **F1 frente al pico de arranque de PS1** ([datasheets en el README](../README.md#documentation)): F1 funde con 2,34 A²s; la HLK-PM01 pide ≤ 10 A al enchufar. Suponiendo 2 ms (Hi-Link no da la duración), el pulso son unos 0,2 A²s, el 8,5 % de lo que funde F1. Hi-Link recomienda 1 A lento; 0,5 A también sirve y protege mejor la fuente.
 
 **Comprueba tú**
 - Sigue con el resaltado de red el camino L_IN: debe ir de J1 a K1 por pistas anchas, y de L_IN a F1 por una pista más fina, la de alimentación.
@@ -120,7 +120,7 @@ Cada bloque tiene cuatro partes:
   - Por eso la placa se especifica a **10 A** aunque el relé aguante 16 A.
 - **8 mm entre la bobina y los contactos**, por diseño del relé: aislamiento reforzado. La baja tensión, que mueve la bobina, nunca queda a menos de eso de la red.
 
-**Valores nominales del relé** (datasheet de Omron en `docs/datasheets/omron_g5rl.pdf`):
+**Valores nominales del relé** ([datasheet de Omron](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5rl.pdf)):
 
 | Ensayo | Valor | Maniobras |
 |---|---|---|
