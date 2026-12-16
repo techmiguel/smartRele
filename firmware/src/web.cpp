@@ -24,8 +24,17 @@ ESP8266HTTPUpdateServer updater;
 constexpr const char* ADMIN_USER = "admin";
 
 // ---------------------------------------------------------------- helpers
+// Setup mode: no admin password yet. Only the page, the status, the settings and the browser time answer, and the
+// settings only to set the password: the relay, schedules, Wi-Fi, restart and updates stay closed until then.
+bool setupMode() { return !settings.adminPass[0]; }
+
+void sendError(int code, const __FlashStringHelper* msg);
+
 bool authorized() {
-  if (!settings.adminPass[0]) return true;
+  if (setupMode()) {
+    sendError(403, F("Set an admin password first (Ajustes)"));
+    return false;
+  }
   if (server.authenticate(ADMIN_USER, settings.adminPass)) return true;
   server.requestAuthentication(DIGEST_AUTH, "SmartRele");
   return false;
@@ -64,6 +73,14 @@ template <typename F>
 std::function<void()> guarded(F fn) {
   return [fn]() {
     if (authorized()) fn();
+  };
+}
+
+// Same, but also open in setup mode (routes needed to set the first password).
+template <typename F>
+std::function<void()> setupOpen(F fn) {
+  return [fn]() {
+    if (setupMode() || authorized()) fn();
   };
 }
 
@@ -301,6 +318,7 @@ void handleConfigGet() {
 void handleConfigSet() {
   JsonDocument doc;
   if (!parseBody(doc)) return;
+  if (setupMode() && !doc["adminPass"].is<const char*>()) return sendError(403, F("Set an admin password first (Ajustes)"));
   bool timeChanged = false;
   if (doc["name"].is<const char*>()) {
     const char* n = doc["name"];
@@ -441,8 +459,8 @@ void handleNotFound() {
 namespace web {
 
 void begin() {
-  server.on(F("/"), HTTP_GET, guarded(handleRoot));
-  server.on(F("/api/status"), HTTP_GET, guarded(handleStatus));
+  server.on(F("/"), HTTP_GET, setupOpen(handleRoot));
+  server.on(F("/api/status"), HTTP_GET, setupOpen(handleStatus));
   server.on(F("/api/relay"), HTTP_POST, guarded(handleRelay));
   server.on(F("/api/timer"), HTTP_POST, guarded(handleTimerStart));
   server.on(F("/api/timer"), HTTP_DELETE, guarded(handleTimerCancel));
@@ -452,17 +470,18 @@ void begin() {
   server.on(F("/api/schedules"), HTTP_POST, guarded(handleScheduleAdd));
   server.on(F("/api/schedules"), HTTP_PUT, guarded(handleScheduleUpdate));
   server.on(F("/api/schedules"), HTTP_DELETE, guarded(handleScheduleDelete));
-  server.on(F("/api/config"), HTTP_GET, guarded(handleConfigGet));
-  server.on(F("/api/config"), HTTP_POST, guarded(handleConfigSet));
-  server.on(F("/api/time"), HTTP_POST, guarded(handleTime));
+  server.on(F("/api/config"), HTTP_GET, setupOpen(handleConfigGet));
+  server.on(F("/api/config"), HTTP_POST, setupOpen(handleConfigSet));
+  server.on(F("/api/time"), HTTP_POST, setupOpen(handleTime));
   server.on(F("/api/wifi/scan"), HTTP_GET, guarded(handleWifiScan));
   server.on(F("/api/wifi"), HTTP_POST, guarded(handleWifiSet));
   server.on(F("/api/reboot"), HTTP_POST, guarded(handleReboot));
   server.on(F("/api/factory-reset"), HTTP_POST, guarded(handleFactoryReset));
   server.onNotFound(handleNotFound);
 
-  // /update: firmware.bin upload from the browser (same credentials as the web UI).
-  updater.setup(&server, "/update", ADMIN_USER, settings.adminPass);
+  // /update: firmware.bin upload from the browser (same credentials as the web UI). Not served in setup mode:
+  // setting the password restarts the device, and the updater is registered then.
+  if (!setupMode()) updater.setup(&server, "/update", ADMIN_USER, settings.adminPass);
   server.begin();
 }
 

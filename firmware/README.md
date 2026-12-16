@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.6.2 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.6.3 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.
@@ -94,7 +94,7 @@ The relay keeps its state while the update is written. The restart that follows 
      - **Temporizador**: hour/minute/second wheels and an ENCENDER/APAGAR toggle.
      - **Rutina**: ON and OFF times of the cyclic routine.
      - **Ajustes**: name, state at power-up, admin password, name and password of the device's own access point, Wi-Fi, firmware update and restart.
-   - Under *Ajustes*, set an **admin password** (user `admin`, 8–32 characters).
+   - The first time, the page opens on *Ajustes* and asks for an **admin password** (user `admin`, 8–32 characters). Until it is set, the relay, Wi-Fi and updates do not respond; saving it restarts the device, and from then on the browser asks for it.
 4. Under *Ajustes → Red Wi-Fi*, pick the network, enter its password and press *Conectar*.
 5. The device joins the network (blue LED steady) and is reachable at `http://smartrele-xxxxxx.local/` (mDNS) or at the IP address the router assigns (shown on the serial monitor and in the router).
 
@@ -233,7 +233,7 @@ Changing the admin password or the access point name or password restarts the de
 
 ## Security
 
-- **Always set an admin password.** Without it, anyone on the network (or on the access point, whose password is public) can switch the relay.
+- **The admin password is required.** Without one the device stays in setup mode: only the status and the page to set the password answer, and ArduinoOTA and `/update` are off. The setup access point password (`smartrele`) is public, so set the admin password as soon as you join it.
 - The web interface uses plain HTTP. Digest authentication does not send the password in clear text, but the rest of the traffic is unencrypted: use it only on your local network and do not expose it to the Internet by forwarding ports on the router.
 - Passwords are stored unencrypted in the module flash. Anyone with physical access to the board can read them.
 - ESP-NOW packets are authenticated with the admin password but not encrypted: someone nearby can see the relay state, not change it. Without an admin password, any LoadPilot master in range can control the relay.

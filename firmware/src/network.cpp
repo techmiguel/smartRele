@@ -64,9 +64,9 @@ bool wantAp() {
 }
 
 void startOta() {
-  if (otaStarted) return;
+  if (otaStarted || !settings.adminPass[0]) return;  // no ArduinoOTA without an admin password
   ArduinoOTA.setHostname(host.c_str());
-  if (settings.adminPass[0]) ArduinoOTA.setPassword(settings.adminPass);
+  ArduinoOTA.setPassword(settings.adminPass);
   ArduinoOTA.onStart([] { Serial.println(F("[ota] start")); });
   ArduinoOTA.onEnd([] { Serial.println(F("[ota] end")); });
   ArduinoOTA.onError([](ota_error_t e) { Serial.printf("[ota] error %u\n", e); });

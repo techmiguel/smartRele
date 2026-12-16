@@ -159,9 +159,11 @@ function render(){
  $('wst').textContent=(st.wifi.connected?'Conectado a '+st.wifi.ssid+' · '+st.wifi.ip:st.wifi.ap?'Sin red · punto de acceso '+st.wifi.apSsid:'Sin red')+(st.espnow&&st.espnow.managed?' · controlado por LoadPilot (ESP-NOW)':'');
  $('fw').textContent='Firmware '+st.sys.fw+' · '+st.host+'.local';
 }
+let setupShown=false;
 async function refresh(){
  try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw 0;st=await r.json();t0=Date.now();lost=false}catch(e){lost=true}
  render();
+ if(st&&!st.auth&&!setupShown){setupShown=true;openSheet('cf');toast('Primero pon una contraseña de acceso')}
  if(st&&!st.time.valid&&!timeSent){timeSent=true;fetch('/api/time',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({epoch:Math.floor(Date.now()/1000)})})}
 }
 async function press(){
@@ -187,10 +189,11 @@ function startCycle(){const n=getW('cnh')*3600+getW('cnm')*60,f=getW('cfh')*3600
  api('POST','/api/cycle',{on:n,off:f},'Rutina iniciada').then(r=>{if(r)closeSheet()})}
 async function loadCfg(){try{const c=await(await fetch('/api/config')).json();
  $('cname').value=c.name;$('cpo').value=c.powerOn;if(!$('ws').value)$('ws').value=c.ssid;$('cap').value=$('cap').dataset.v=c.apSsid;
- $('cpw').placeholder=c.auth?'Sin cambios':'Sin contraseña (recomendado)'}catch(e){}}
+ $('cpw').placeholder=c.auth?'Sin cambios':'Obligatoria: 8 a 32 caracteres'}catch(e){}}
 function saveCfg(){const n=$('cname').value.trim(),p=$('cpw').value,a=$('cap').value.trim(),ap=$('capw').value;
  if(!n)return toast('Escribe un nombre');
  if(new TextEncoder().encode(n).length>32)return toast('Nombre demasiado largo');
+ if(!p&&st&&!st.auth)return toast('Pon una contraseña de acceso (8 caracteres o más)');
  if(p&&p.length<8)return toast('La contraseña necesita 8 caracteres o más');
  if(!a||new TextEncoder().encode(a).length>32)return toast('Nombre de la Wi-Fi: 1 a 32 caracteres');
  if(ap&&ap.length<8)return toast('La clave de la Wi-Fi necesita 8 caracteres o más');
