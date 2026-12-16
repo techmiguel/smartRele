@@ -24,7 +24,7 @@ void startAp() {
   WiFi.mode(settings.wifiSsid[0] ? WIFI_AP_STA : WIFI_AP);
   WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1),
                     IPAddress(255, 255, 255, 0));
-  WiFi.softAP(ap.c_str(), settings.apPass[0] ? settings.apPass : network::AP_PASSWORD);
+  WiFi.softAP(ap.c_str(), settings.apPass[0] ? settings.apPass : settings.apKey);
   dns.setErrorReplyCode(DNSReplyCode::NoError);
   dns.start(53, "*", WiFi.softAPIP());
   apOn = true;
@@ -40,10 +40,11 @@ void stopAp() {
   Serial.println(F("[wifi] AP stopped"));
 }
 
+// Network updates only once an admin password exists: never an open OTA port.
 void startOta() {
-  if (otaStarted) return;
+  if (otaStarted || !settings.adminPass[0]) return;
   ArduinoOTA.setHostname(host.c_str());
-  if (settings.adminPass[0]) ArduinoOTA.setPassword(settings.adminPass);
+  ArduinoOTA.setPassword(settings.adminPass);
   ArduinoOTA.onStart([] { Serial.println(F("[ota] start")); });
   ArduinoOTA.onEnd([] { Serial.println(F("[ota] end")); });
   ArduinoOTA.onError([](ota_error_t e) { Serial.printf("[ota] error %u\n", e); });
@@ -71,7 +72,7 @@ void handleButton() {
     Serial.println(F("[btn] erasing Wi-Fi settings"));
     settings.wifiSsid[0] = 0;
     settings.wifiPass[0] = 0;
-    settings.apSsid[0] = 0;  // back to the default AP, in case its custom password was forgotten
+    settings.apSsid[0] = 0;  // back to the factory AP, in case its custom password was forgotten
     settings.apPass[0] = 0;
     store::save();
     buttonDownAt = 0;
@@ -100,6 +101,8 @@ void begin() {
   host = buf;
   snprintf(buf, sizeof(buf), "SmartRele-%06X", ESP.getChipId());
   ap = settings.apSsid[0] ? settings.apSsid : buf;
+  // The factory password, for whoever has the serial port (physical access to the board).
+  Serial.printf("[wifi] access point \"%s\", factory password %s\n", ap.c_str(), settings.apKey);
   if (!settings.deviceName[0]) strlcpy(settings.deviceName, host.c_str(), sizeof(settings.deviceName));
 
   WiFi.persistent(false);  // credentials live in config.json, not in the SDK flash area
@@ -132,7 +135,7 @@ void begin() {
 void loop() {
   if (apOn) dns.processNextRequest();
   MDNS.update();
-  ArduinoOTA.handle();
+  if (otaStarted) ArduinoOTA.handle();
   handleButton();
   updateLed();
 

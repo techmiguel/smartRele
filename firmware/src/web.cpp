@@ -20,10 +20,38 @@ ESP8266WebServer server(80);
 ESP8266HTTPUpdateServer updater;
 constexpr const char* ADMIN_USER = "admin";
 
+// Five wrong passwords in a row lock the API for 30 s (slows down guessing).
+constexpr uint8_t MAX_FAILURES = 5;
+constexpr uint32_t LOCKOUT_MS = 30000;
+uint8_t failures = 0;
+uint32_t lockedUntil = 0;
+
+void sendError(int code, const __FlashStringHelper* msg);
+
 // ---------------------------------------------------------------- helpers
+// Without an admin password the device is in setup mode: everything except the page and
+// /api/setup answers 403 until a password is created.
 bool authorized() {
-  if (!settings.adminPass[0]) return true;
-  if (server.authenticate(ADMIN_USER, settings.adminPass)) return true;
+  if (!settings.adminPass[0]) {
+    sendError(403, F("Create the admin password first (POST /api/setup)"));
+    return false;
+  }
+  if (lockedUntil) {
+    if (static_cast<int32_t>(millis() - lockedUntil) < 0) {
+      sendError(429, F("Too many failed attempts; try again in 30 s"));
+      return false;
+    }
+    lockedUntil = 0;
+  }
+  if (server.authenticate(ADMIN_USER, settings.adminPass)) {
+    failures = 0;
+    return true;
+  }
+  // Browsers first ask without credentials: only count requests that brought some.
+  if (server.hasHeader(F("Authorization")) && ++failures >= MAX_FAILURES) {
+    failures = 0;
+    lockedUntil = (millis() + LOCKOUT_MS) | 1;
+  }
   server.requestAuthentication(DIGEST_AUTH, "SmartRele");
   return false;
 }
@@ -106,7 +134,6 @@ void handleStatus() {
   JsonDocument doc;
   doc["name"] = settings.deviceName;
   doc["host"] = network::hostname();
-  doc["auth"] = settings.adminPass[0] != 0;
 
   JsonObject r = doc["relay"].to<JsonObject>();
   r["on"] = relay::isOn();
@@ -256,7 +283,7 @@ void handleConfigGet() {
   doc["powerOn"] = static_cast<uint8_t>(settings.powerOn);
   doc["ssid"] = settings.wifiSsid;
   doc["apSsid"] = network::apSsid();
-  doc["auth"] = settings.adminPass[0] != 0;
+  doc["apKey"] = settings.apKey;
   JsonObject c = doc["cycle"].to<JsonObject>();
   c["on"] = settings.cycle.onSec;
   c["off"] = settings.cycle.offSec;
@@ -385,6 +412,23 @@ void handleFactoryReset() {
   sendOk(F("Settings erased. Restarting"));
 }
 
+// First run: creates the admin password. Only answers while there is none.
+void handleSetup() {
+  if (settings.adminPass[0]) return sendError(409, F("Already set up"));
+  JsonDocument doc;
+  if (!parseBody(doc)) return;
+  const char* p = doc["adminPass"] | "";
+  size_t len = strlen(p);
+  if (len < 8 || len >= sizeof(settings.adminPass)) return sendError(400, F("Password must be 8 to 32 characters"));
+  strlcpy(settings.adminPass, p, sizeof(settings.adminPass));
+  if (!store::save()) {
+    settings.adminPass[0] = 0;
+    return sendError(500, F("Could not save"));
+  }
+  network::requestRestart(1500);  // OTA and /update start with the password at boot
+  sendOk(F("Password saved. Restarting"));
+}
+
 void handleRoot() {
   server.sendHeader(F("Cache-Control"), F("no-cache"));
   server.send_P(200, PSTR("text/html; charset=utf-8"), WEB_UI);
@@ -405,7 +449,11 @@ void handleNotFound() {
 namespace web {
 
 void begin() {
-  server.on(F("/"), HTTP_GET, guarded(handleRoot));
+  // The page loads without a password only in setup mode, to show the setup form.
+  server.on(F("/"), HTTP_GET, [] {
+    if (!settings.adminPass[0] || authorized()) handleRoot();
+  });
+  server.on(F("/api/setup"), HTTP_POST, handleSetup);
   server.on(F("/api/status"), HTTP_GET, guarded(handleStatus));
   server.on(F("/api/relay"), HTTP_POST, guarded(handleRelay));
   server.on(F("/api/timer"), HTTP_POST, guarded(handleTimerStart));
@@ -426,7 +474,8 @@ void begin() {
   server.onNotFound(handleNotFound);
 
   // /update: firmware.bin upload from the browser (same credentials as the web UI).
-  updater.setup(&server, "/update", ADMIN_USER, settings.adminPass);
+  // Not registered in setup mode: the updater would accept uploads without a password.
+  if (settings.adminPass[0]) updater.setup(&server, "/update", ADMIN_USER, settings.adminPass);
   server.begin();
 }
 

@@ -2,6 +2,13 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [firmware 1.4.0] — 2026-12-15
+
+### Security
+- **No shared setup password.** The access point password `smartrele`, the same on every board, is replaced by a random 10-character password made on the first boot from the ESP8266 hardware random number generator. It is printed on the serial monitor at every boot, shown under *Ajustes*, and kept by the SW1 reset and by `POST /api/factory-reset`.
+- **Admin password required.** With no admin password the device is in setup mode: the page only offers to create it, every API route answers 403, and ArduinoOTA and `/update` are not started. Before, an empty password left the relay, the API and both update paths open.
+- **Lockout after five wrong passwords** in a row: the API refuses requests for 30 s.
+
 ## [enclosure] — 2026-11-15
 
 ### Fixed

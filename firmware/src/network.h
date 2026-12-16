@@ -5,8 +5,6 @@
 
 namespace network {
 
-// WPA2 password of the "SmartRele-XXXXXX" setup access point.
-constexpr const char* AP_PASSWORD = "smartrele";
 // Without a network connection for this long, the AP is opened too so the device can be reconfigured.
 constexpr uint32_t STA_FALLBACK_MS = 60000;
 // SW1 press time that erases the Wi-Fi settings.

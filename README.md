@@ -128,8 +128,7 @@ Pin 1 (square pad) = GND; pin 2 = 5 V. Labeled on the silkscreen.
 ├── docs/
 │   ├── schematic.pdf
 │   ├── rele-esp12f_datasheet_user_guide.pdf
-│   ├── pcb_top.png · pcb_bottom.png
-│   └── datasheets/            Datasheets of the key components
+│   └── pcb_top.png · pcb_bottom.png
 ├── firmware/                  ESP8266 firmware (PlatformIO, Arduino core)
 ├── enclosure/                 3D-printable enclosure (FreeCAD, STEP, STL)
 ├── scripts/                   PDF datasheet generator
@@ -246,7 +245,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 |---|---|
 | [Datasheet and user guide](docs/rele-esp12f_datasheet_user_guide.pdf) | Specifications, operation, installation and design rationale |
 | [Schematic](docs/schematic.pdf) | Full schematic in PDF |
-| [Datasheets](docs/datasheets/) | Omron G5RL, AMS1117, ESP8266EX, ESP-WROOM-02 and the Espressif hardware design guidelines |
+| Datasheets (manufacturer links) | [Omron G5RL](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5rl.pdf) · [AMS1117](http://www.advanced-monolithic.com/pdf/ds1117.pdf) · [ESP8266EX](https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf) · [ESP-WROOM-02](https://www.espressif.com/sites/default/files/documentation/0c-esp-wroom-02_datasheet_en.pdf) · [ESP8266 hardware design guidelines](https://www.espressif.com/sites/default/files/documentation/esp8266_hardware_design_guidelines_en.pdf) |
 | [Changelog](CHANGELOG.md) | Hardware revisions and the rationale behind each change |
 | [Enclosure](enclosure/README.md) | Enclosure design, printing and assembly |
 
