@@ -29,8 +29,9 @@ struct Settings {
   char wifiSsid[33] = "";
   char wifiPass[65] = "";
   char apSsid[33] = "";      // own access point; empty = "SmartRele-XXXXXX"
-  char apPass[64] = "";      // own access point; empty = network::AP_PASSWORD
-  char adminPass[33] = "";   // empty = web and OTA without password (not recommended)
+  char apPass[64] = "";      // own access point; empty = apKey
+  char apKey[17] = "";       // factory access point password: random, made once per board
+  char adminPass[33] = "";   // empty = setup mode: only /api/setup answers, no OTA
   char tz[64] = "UTC0";      // POSIX time zone, e.g. "COT5" or "CET-1CEST,M3.5.0,M10.5.0/3"
   char ntpServer[48] = "pool.ntp.org";
   PowerOnMode powerOn = PowerOnMode::Off;
@@ -47,7 +48,7 @@ void load();                        // loads /config.json or keeps the defaults
 bool save();                        // writes /config.json
 bool loadRelayState();              // last saved relay state
 void saveRelayState(bool on);       // writes only on change (flash wear)
-void factoryReset();                // erases all settings
+void factoryReset();                // erases all settings except apKey
 const char* actionName(RelayAction a);
 bool parseAction(const char* s, RelayAction& out);
 }  // namespace store

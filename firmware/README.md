@@ -1,6 +1,6 @@
 # SmartRele firmware · rele-esp12f
 
-Firmware v1.3.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
+Firmware v1.4.0 for the rele-esp12f board (ESP-12F / ESP8266). The relay is **controlled over Wi-Fi only**, from a built-in web interface (in Spanish) or through a JSON REST API:
 
 - **Manual on / off**, with the time the output has been on in the current ON period.
 - **State-change timer**: after a delay (1 s to 7 days) it turns the relay on, off or toggles it.
@@ -83,23 +83,23 @@ The relay keeps its state while the update is written. The restart that follows 
 
 ## Getting started
 
-1. With no network configured, the device creates the access point **`SmartRele-XXXXXX`** (password `smartrele`). The blue LED blinks fast.
+1. With no network configured, the device creates the access point **`SmartRele-XXXXXX`**. The blue LED blinks fast. Its password is random and different on every board: it is made on the first boot and printed on the serial monitor at every boot (`[wifi] access point "SmartRele-XXXXXX", factory password ...`). Write it down, or on a label on the board, after the first flashing.
 2. Join it from a phone. The setup page opens by itself; if it does not, browse to `http://192.168.4.1`.
-3. The main page shows the device name, a large remote-control style button and the time spent in the current state.
+3. The first page asks you to **create the admin password** (user `admin`, 8–32 characters). Until then the relay cannot be controlled and network updates are off. The device restarts and the browser asks for the password.
+4. The main page shows the device name, a large remote-control style button and the time spent in the current state.
    - The button shows the action it will perform: **ON** with a green ring while the output is off, **OFF** with a red ring while it is on.
    - Three buttons at the bottom open simple panels:
      - **Temporizador**: hour/minute/second wheels and an ENCENDER/APAGAR toggle.
      - **Rutina**: ON and OFF times of the cyclic routine.
-     - **Ajustes**: name, state at power-up, admin password, name and password of the device's own access point, Wi-Fi, firmware update and restart.
-   - Under *Ajustes*, set an **admin password** (user `admin`, 8–32 characters).
-4. Under *Ajustes → Red Wi-Fi*, pick the network, enter its password and press *Conectar*.
-5. The device joins the network (blue LED steady) and is reachable at `http://smartrele-xxxxxx.local/` (mDNS) or at the IP address the router assigns (shown on the serial monitor and in the router).
+     - **Ajustes**: name, state at power-up, admin password, name and password of the device's own access point (it also shows the factory password), Wi-Fi, firmware update and restart.
+5. Under *Ajustes → Red Wi-Fi*, pick the network, enter its password and press *Conectar*.
+6. The device joins the network (blue LED steady) and is reachable at `http://smartrele-xxxxxx.local/` (mDNS) or at the IP address the router assigns (shown on the serial monitor and in the router).
 
 `XXXXXX` is the chip ID in hexadecimal, different on every board. The access point name (1–32 characters) and password (8–63 characters) can be changed under *Ajustes → Wi-Fi propia del relé*; the device restarts to apply them.
 
 If the network is unavailable for 60 s, the access point opens again (the device keeps retrying the network) so the settings can be changed. It closes as soon as the network is back and nobody is connected to it.
 
-**Erasing the Wi-Fi network**: hold SW1 for **8 s** (from 3 s on, the blue LED blinks very fast). The device restarts in access point mode, with the default name and password `smartrele`. Schedules and the admin password are kept; to erase everything use `POST /api/factory-reset`.
+**Erasing the Wi-Fi network**: hold SW1 for **8 s** (from 3 s on, the blue LED blinks very fast). The device restarts in access point mode, with the default name and the factory password. Schedules and the admin password are kept; to erase everything use `POST /api/factory-reset` (the factory password stays, and the next visit asks for a new admin password).
 
 ### Blue LED (D3)
 
@@ -156,7 +156,7 @@ The 5 s minimum per phase prevents absurdly fast switching, but it is not enough
 
 ## REST API
 
-All routes take and return JSON. When an admin password is set, **HTTP Digest** authentication is used with user `admin`. Examples with `curl`:
+All routes take and return JSON and use **HTTP Digest** authentication with user `admin`. Five wrong passwords in a row lock the API for 30 s. Before the admin password exists, every route except `POST /api/setup` answers 403. Examples with `curl`:
 
 ```bash
 curl --digest -u admin:PASSWORD http://smartrele-xxxxxx.local/api/status
@@ -168,6 +168,7 @@ curl --digest -u admin:PASSWORD -X POST -H "Content-Type: application/json" -d '
 
 | Method and route | Body | Function |
 |---|---|---|
+| `POST /api/setup` | `{"adminPass":"..."}` | Creates the admin password and restarts. No authentication; only answers while there is no password |
 | `GET /api/status` | — | Full status: relay, timer, routine, schedules, next event, time, Wi-Fi and system |
 | `POST /api/relay` | `{"action":"on"\|"off"\|"toggle"}` | Direct command |
 | `POST /api/timer` | `{"seconds":1800,"action":"off"}` | Starts the timer (`action` defaults to `off`) |
@@ -178,7 +179,7 @@ curl --digest -u admin:PASSWORD -X POST -H "Content-Type: application/json" -d '
 | `POST /api/schedules` | `{"time":"07:30","days":62,"action":"on","enabled":true}` | Adds a schedule |
 | `PUT /api/schedules?id=N` | Any field of the above | Modifies schedule N (0-based index) |
 | `DELETE /api/schedules?id=N` | — | Deletes schedule N |
-| `GET /api/config` | — | Settings (without passwords) |
+| `GET /api/config` | — | Settings, with the factory access point password (`apKey`) but without the other passwords |
 | `POST /api/config` | `{"name","tz","ntp","powerOn":0\|1\|2,"adminPass","apSsid","apPass"}` | Changes settings; every field is optional |
 | `POST /api/time` | `{"epoch":1767225600}` | Sets the clock when there is no NTP |
 | `GET /api/wifi/scan` | — | Scans for networks (replies 202 while scanning) |
@@ -192,7 +193,9 @@ Changing the admin password or the access point name or password restarts the de
 
 ## Security
 
-- **Always set an admin password.** Without it, anyone on the network (or on the access point, whose password is public) can switch the relay.
+- **No open door by default.** The setup access point has a random password per board (about 49 bits, from the ESP8266 hardware random number generator), not a shared one. The relay, the API and both update paths (ArduinoOTA and `/update`) stay off until the admin password is created.
+- A board updated from firmware 1.3 or older with no admin password keeps working on its network but asks for the password on the next visit: whoever opens the page first creates it, so do that right after the update.
+- Five wrong passwords in a row lock the API for 30 s.
 - The web interface uses plain HTTP. Digest authentication does not send the password in clear text, but the rest of the traffic is unencrypted: use it only on your local network and do not expose it to the Internet by forwarding ports on the router.
 - Passwords are stored unencrypted in the module flash. Anyone with physical access to the board can read them.
 - **Never connect the serial adapter to J3 while the board is connected to the mains.**

@@ -118,6 +118,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:22px 0 4px}
 <label for="cpw">Contraseña de acceso (usuario admin)</label><input id="cpw" type="password" maxlength="32" autocomplete="new-password">
 <label for="cap">Wi-Fi propia del relé</label><input id="cap" maxlength="32" placeholder="Nombre">
 <input id="capw" type="password" maxlength="63" autocomplete="new-password" placeholder="Contraseña: sin cambios" style="margin-top:8px">
+<p class="sub" id="capk" style="text-align:left;margin-top:6px"></p>
 <button class="btn" style="margin-top:18px" onclick="saveCfg()">Guardar</button>
 <hr>
 <label>Red Wi-Fi</label><p class="sub" id="wst" style="text-align:left"></p>
@@ -127,10 +128,16 @@ hr{border:0;border-top:1px solid var(--ln);margin:22px 0 4px}
 <button class="btn ghost" onclick="saveWifi()">Conectar</button>
 <div class="foot"><span id="fw"></span><span><a href="/update">Actualizar firmware</a> · <button onclick="if(confirm('¿Reiniciar el dispositivo?'))api('POST','/api/reboot',null,'Reiniciando…')">Reiniciar</button></span></div>
 </section>
+<section class="sh" id="sh-su"><h2>Crea la contraseña de acceso</h2>
+<p class="sub">Protege el relé antes de usarlo. Usuario: admin, 8 a 32 caracteres.</p>
+<input id="sup" type="password" maxlength="32" autocomplete="new-password" placeholder="Contraseña">
+<input id="sup2" type="password" maxlength="32" autocomplete="new-password" placeholder="Repite la contraseña" style="margin-top:8px">
+<button class="btn" style="margin-top:18px" onclick="setup()">Guardar</button>
+</section>
 <div id="msg" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-let st=null,t0=0,lost=false,busy=false,tAct='off',timeSent=false;
+let st=null,t0=0,lost=false,busy=false,tAct='off',timeSent=false,needSetup=false;
 const p2=n=>String(n).padStart(2,'0');
 const dt=()=>(Date.now()-t0)/1000;
 function clk(s){s=Math.max(0,Math.floor(s));const d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,x=s%60;
@@ -158,7 +165,10 @@ function render(){
  $('fw').textContent='Firmware '+st.sys.fw+' · '+st.host+'.local';
 }
 async function refresh(){
- try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw 0;st=await r.json();t0=Date.now();lost=false}catch(e){lost=true}
+ if(needSetup)return;
+ try{const r=await fetch('/api/status',{cache:'no-store'});
+  if(r.status==403){needSetup=true;openSheet('su');return}
+  if(!r.ok)throw 0;st=await r.json();t0=Date.now();lost=false}catch(e){lost=true}
  render();
  if(st&&!st.time.valid&&!timeSent){timeSent=true;fetch('/api/time',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({epoch:Math.floor(Date.now()/1000)})})}
 }
@@ -177,7 +187,7 @@ function openSheet(k){
  if(k=='tm')seg(st&&st.relay.on?1:0);
  if(k=='cy'&&st){const n=st.cycle.on,f=st.cycle.off;setW('cnh',n/3600|0);setW('cnm',n%3600/60|0);setW('cfh',f/3600|0);setW('cfm',f%3600/60|0)}
  if(k=='cf')loadCfg()}
-function closeSheet(){$('ov').classList.remove('open');document.querySelectorAll('.sh.open').forEach(s=>s.classList.remove('open'))}
+function closeSheet(){if(needSetup)return;$('ov').classList.remove('open');document.querySelectorAll('.sh.open').forEach(s=>s.classList.remove('open'))}
 function startTimer(){const s=getW('th')*3600+getW('tmn')*60+getW('ts');if(!s)return toast('Elige un tiempo');
  api('POST','/api/timer',{seconds:s,action:tAct},'Temporizador iniciado').then(r=>{if(r)closeSheet()})}
 function startCycle(){const n=getW('cnh')*3600+getW('cnm')*60,f=getW('cfh')*3600+getW('cfm')*60;
@@ -185,7 +195,8 @@ function startCycle(){const n=getW('cnh')*3600+getW('cnm')*60,f=getW('cfh')*3600
  api('POST','/api/cycle',{on:n,off:f},'Rutina iniciada').then(r=>{if(r)closeSheet()})}
 async function loadCfg(){try{const c=await(await fetch('/api/config')).json();
  $('cname').value=c.name;$('cpo').value=c.powerOn;if(!$('ws').value)$('ws').value=c.ssid;$('cap').value=$('cap').dataset.v=c.apSsid;
- $('cpw').placeholder=c.auth?'Sin cambios':'Sin contraseña (recomendado)'}catch(e){}}
+ $('cpw').placeholder='Sin cambios';
+ $('capk').textContent='Contraseña de fábrica: '+c.apKey+'. Vuelve a ella si mantienes SW1 8 s.'}catch(e){}}
 function saveCfg(){const n=$('cname').value.trim(),p=$('cpw').value,a=$('cap').value.trim(),ap=$('capw').value;
  if(!n)return toast('Escribe un nombre');
  if(new TextEncoder().encode(n).length>32)return toast('Nombre demasiado largo');
@@ -195,6 +206,12 @@ function saveCfg(){const n=$('cname').value.trim(),p=$('cpw').value,a=$('cap').v
  const b={name:n,powerOn:+$('cpo').value};if(p)b.adminPass=p;if(a!=$('cap').dataset.v)b.apSsid=a;if(ap)b.apPass=ap;
  const rs=p||ap||b.apSsid;
  api('POST','/api/config',b,rs?'Guardado. Reiniciando…':'Guardado').then(r=>{if(r){$('cpw').value=$('capw').value='';closeSheet()}})}
+async function setup(){const p=$('sup').value;
+ if(p.length<8||p.length>32)return toast('La contraseña necesita de 8 a 32 caracteres');
+ if(p!=$('sup2').value)return toast('Las contraseñas no coinciden');
+ try{const r=await fetch('/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPass:p})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)return toast(j.error||'Error '+r.status)}catch(e){return toast('Sin conexión')}
+ toast('Guardado. Reiniciando…');setTimeout(()=>location.reload(),5000)}
 function saveWifi(){const s=$('ws').value.trim(),p=$('wp').value;
  if(!s)return toast('Elige o escribe una red');if(p&&p.length<8)return toast('La contraseña de la red tiene 8 caracteres o más');
  if(confirm('El dispositivo se reiniciará y se conectará a "'+s+'". ¿Continuar?'))api('POST','/api/wifi',{ssid:s,pass:p},'Guardado. Reiniciando…')}
