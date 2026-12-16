@@ -1,5 +1,5 @@
 # Critical pins copied from the DATASHEET (not from the schematic). Prefix ~ means regex.
-# U1 AMS1117-3.3, SOT-223 (AMS datasheet, docs/datasheets/ams1117.pdf): 1 GND/ADJ, 2 VOUT (= tab), 3 VIN
+# U1 AMS1117-3.3, SOT-223 (AMS datasheet, http://www.advanced-monolithic.com/pdf/ds1117.pdf): 1 GND/ADJ, 2 VOUT (= tab), 3 VIN
 U1: {1: GND, 2: "+3V3", 3: "+5V"}
 # Q1 SS8050, SOT-23 (JSCJ datasheet, LCSC C2150): 1 base, 2 emitter, 3 collector
 Q1: {1: "~.*Q1-B.*", 2: GND, 3: "~/?COIL_N"}
@@ -11,7 +11,7 @@ U2: {1: "~/?RST", 3: "~/?EN", 8: "+3V3", 15: GND, 16: "~/?GPIO15", 17: "~/?GPIO2
      13: "~unconnected.*", 14: "~unconnected.*"}
 # PS1 HLK-PM01 (Hi-Link datasheet): 1/2 AC input, 3 -Vo, 4 +Vo
 PS1: {1: "~/?L_F", 2: "~/?N", 3: GND, 4: "+5V"}
-# K1 Omron G5RL-1A-E (docs/datasheets/omron_g5rl.pdf): A1/A2 coil, 13/14 NO contact (each on two pins)
+# K1 Omron G5RL-1A-E (https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5rl.pdf): A1/A2 coil, 13/14 NO contact (each on two pins)
 K1: {A1: "~/?COIL_N", A2: "+5V", 13: "~/?L_IN", 14: "~/?L_OUT"}
 # D1 1N4148W SOD-123: 1 cathode (band) to +5V, 2 anode to the coil low side (flyback)
 D1: {1: "+5V", 2: "~/?COIL_N"}

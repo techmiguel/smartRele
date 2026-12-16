@@ -536,7 +536,7 @@ def content(a):
         'Every numeric value in the specification tables carries a source tag, because not all of them have '
         'the same degree of certainty:', sBody))
     A(table([['Tag', 'Meaning'],
-             ['<b>[D]</b>', 'Manufacturer datasheet included in <font face="Mono">docs/datasheets/</font> (Omron G5RL, AMS1117, ESP8266EX).'],
+             ['<b>[D]</b>', 'Manufacturer datasheet, linked from the README (Omron G5RL, AMS1117, ESP8266EX).'],
              ['<b>[F]</b>', 'Manufacturer data whose datasheet is <b>not</b> in the project (e.g. HLK-PM01, KANGNEX terminal block, varistor). Verify before relying on it.'],
              ['<b>[C]</b>', 'Calculated from the design (schematic, layout, IPC-2221). The calculation is in Appendix A.'],
              ['<b>[M]</b>', 'Measured on the KiCad layout (distances, dimensions). Not a measurement on a physical board.'],
@@ -1270,11 +1270,11 @@ Life (years) = 50,000 operations / (operations_per_day x 365)
     A(Paragraph('Appendix B. References', sH1))
     A(table([
         ['Document', 'Location'],
-        ['Omron G5RL PCB Power Relay, Cat. No. K132-E1-10', 'docs/datasheets/omron_g5rl.pdf'],
-        ['AMS1117 1A Low Dropout Voltage Regulator', 'docs/datasheets/ams1117.pdf'],
-        ['ESP8266EX Datasheet (2025.11, NRND)', 'docs/datasheets/0a-esp8266ex_datasheet_en.pdf'],
-        ['ESP8266 Hardware Design Guidelines', 'docs/datasheets/esp8266_hardware_design_guidelines_en.pdf'],
-        ['ESP-WROOM-02 Datasheet (module design reference)', 'docs/datasheets/esp-wroom-02_datasheet_en.pdf'],
+        ['Omron G5RL PCB Power Relay, Cat. No. K132-E1-10', 'https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5rl.pdf'],
+        ['AMS1117 1A Low Dropout Voltage Regulator', 'http://www.advanced-monolithic.com/pdf/ds1117.pdf'],
+        ['ESP8266EX Datasheet (2025.11, NRND)', 'https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf'],
+        ['ESP8266 Hardware Design Guidelines', 'https://www.espressif.com/sites/default/files/documentation/esp8266_hardware_design_guidelines_en.pdf'],
+        ['ESP-WROOM-02 Datasheet (module design reference)', 'https://www.espressif.com/sites/default/files/documentation/0c-esp-wroom-02_datasheet_en.pdf'],
         ['Hi-Link HLK-PM01 (not included)', 'Manufacturer datasheet; LCSC C209903'],
         ['Schematic and layout', 'rele-esp12f.kicad_sch / rele-esp12f.kicad_pcb (KiCad 10)'],
         ['Manufacturing files', 'fabrication/ (BOM, CPL, gerbers, ZIP for JLCPCB)'],
@@ -1285,7 +1285,7 @@ Life (years) = 50,000 operations / (operations_per_day x 365)
     A(P('Items identified while preparing this document. None prevents manufacturing the board.'))
     A(table([
         ['#', 'Where', 'Open point', 'Approach taken here'],
-        ['1', 'docs/datasheets', 'The datasheets for HLK-PM01, KANGNEX WJ500V, 07D221K, SS8050 and Reomax MTS are missing.', 'Their values are tagged [F].'],
+        ['1', 'Datasheet links', 'The datasheets for HLK-PM01, KANGNEX WJ500V, 07D221K, SS8050 and Reomax MTS are missing.', 'Their values are tagged [F].'],
         ['2', 'Espressif', 'The ESP8266EX is listed as NRND.', 'Warning in §1.4.'],
         ['3', 'Firmware', 'The repository does not contain firmware.', 'Third-party firmwares are described (§10) with untested configurations.'],
     ], [0.5, 2.4, 6, 3.7]))
