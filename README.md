@@ -17,6 +17,9 @@
 
 A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A** from an ESP-12F. It is powered directly from the mains through an isolated HLK-PM01 supply and integrates input protection (time-lag fuse and varistor), a 16 A Omron G5RL power relay, status indicators and a programming header. Since v3.2 it can drive a **refrigerator compressor**: an optocoupler tells the firmware within 40 ms that the mains has dropped, and the firmware never restarts the compressor before 5 minutes. All components sit on the top side (single-sided assembly), and the board is ready to be ordered **fully assembled from JLCPCB** (SMD and THT), with no hand soldering.
 
+> [!NOTE]
+> **Status.** **v3.1** has been manufactured and assembled by JLCPCB and tested on the bench. **v3.2**, described on this page (mains-loss sensor, current sensor, load snubber and single-sided assembly for refrigerator compressors), is designed and verified in KiCad but **not yet ordered**. Firmware on `main`: 1.6.2. Designed for **110–120 VAC**; for 230 VAC see [Safety](#safety).
+
 > [!WARNING]
 > This design operates at **mains voltage**. Assembly, testing and installation must be carried out by qualified people. Read the [Safety](#safety) section before connecting the board.
 
@@ -269,4 +272,4 @@ Inspired by [aman983/ESP-01S_Relay_Module](https://github.com/aman983/ESP-01S_Re
 
 ---
 
-© 2026 [@techmigue](https://github.com/techmiguel)
+© 2026 [@techmiguel](https://github.com/techmiguel)
