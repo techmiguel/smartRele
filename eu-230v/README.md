@@ -89,7 +89,7 @@ Production files are regenerated with the commands of the root README, with `eu-
 
 ## Open points before an order
 
-- **HLK-PM01 insulation.** Its datasheet gives 2500 VAC input–output, while reinforced insulation for 230 V mains is normally tested at 3000 VAC. The module is the weak link of the mains ↔ low-voltage barrier at 230 V; a supply module with EN 62368-1 certification and 3000 VAC (or more) input–output would close it. Not changed here, since another module means a different footprint.
+- **HLK-PM01 insulation.** Its datasheet gives 2500 VAC input–output, while reinforced insulation for 230 V mains is normally tested at 3000 VAC. The module is the weak link of the mains ↔ low-voltage barrier at 230 V; a supply module with EN 62368-1 certification and 3000 VAC (or more) input–output would close it. Not changed here, since another module means a different footprint; the separate version in [`eu-230v-irm03/`](../eu-230v-irm03/) uses a Mean Well IRM-03-5 instead.
 - **Input fuse.** The HLK-PM01 datasheet copy cited above recommends a 0.5 A fuse; the board uses the T1A that the 120 V design notes attribute to Hi-Link. Check against Hi-Link's current datasheet.
 - **Resistor overload rating.** The surge share per resistor (258 V on a 775 V clamp) assumes the usual 400 V overload rating of a 200 V 2512 part; the LCSC page does not show it.
 - **CTR at low current.** U3 runs at 1.5–1.8 mA RMS; the EL817 datasheet only characterises CTR at 5 mA.
