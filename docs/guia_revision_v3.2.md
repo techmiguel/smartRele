@@ -254,7 +254,7 @@ Cada bloque tiene cuatro partes:
 - **Para qué sirve:**
   - Ante un corte corto de luz, de pocos cientos de ms, el HLK-PM01 aguanta con sus condensadores y el ESP no se reinicia.
   - El compresor se para, pero al volver la luz el relé sigue cerrado y el motor intenta arrancar **contra la presión del gas**: no puede, se queda con el rotor bloqueado, consume la corriente de arranque varios segundos y se calienta.
-  - El sensor detecta el corte en 40 ms, abre el relé y fuerza 5 minutos de espera para que se igualen las presiones.
+  - El sensor detecta el corte en 50 ms como máximo, abre el relé y fuerza 5 minutos de espera para que se igualen las presiones.
 - **Dos resistencias en serie:** cada una aguanta 200 V. En serie suman 400 V, y ante un pico recortado por RV1 a unos 360 V les tocan unos 180 V a cada una. Una 1206 se descartó porque la separación entre sus pads (1,8 mm) es menor que los 2 mm de la regla red ↔ red.
 - **Corriente por el LED:**
   - pico de 170 V / 94 kΩ ≈ 1,8 mA, y unos 93 mW por resistencia a 132 VAC (bien por debajo de 1 W);
@@ -265,7 +265,7 @@ Cada bloque tiene cuatro partes:
 - **Franja superior:** el bloque estuvo en la cara inferior, pero el montaje a doble cara encarecía el pedido. Desde el 2026-12-12 va en una franja de 7 mm añadida sobre PS1, respetando las mismas reglas de 4 mm y 2 mm.
 
 **Implicaciones**
-- Con un pulso por ciclo, el firmware declara corte tras 40 ms sin pulsos (unos 2,4 ciclos a 60 Hz). Los cortes más cortos se ignoran, por ejemplo la conmutación red ↔ inversor.
+- Con un pulso por ciclo, el firmware declara corte tras 40 ms sin pulsos (unos 2,4 ciclos a 60 Hz). Lo comprueba cada 10 ms, así que el relé abre entre 41 y 50 ms después del último pulso (test nativo `test_mains`). Los cortes más cortos se ignoran, por ejemplo la conmutación red ↔ inversor.
 - En una placa v3.1 sin sensor, el firmware detecta que no llegan pulsos y lo da por ausente. La guarda de tiempos sigue funcionando.
 - **Rotación en JLCPCB:** U3 va a 0° en el CPL, cara superior. Se comprueba en el visor (bloque 8).
 
@@ -307,7 +307,7 @@ Cada bloque tiene cuatro partes:
 | Retardo al volver la luz | 5 min tras el arranque o un corte (+ 10 s de tensión estable) | Igual, tras un corte |
 | Tiempo mínimo encendido | 2 min en las órdenes automáticas | Evita ciclos cortos que calientan el motor y gastan el relé |
 | Máximo de arranques | 6 por hora | Vida del relé (6.000 maniobras UL con motor) y del motor |
-| Detección de corte | Abre el relé en ≤ 40 ms desde un temporizador de 10 ms, sin depender del bucle principal | No rearrancar contra presión |
+| Detección de corte | Abre el relé en ≤ 50 ms desde un temporizador de 10 ms, sin depender del bucle principal | No rearrancar contra presión |
 | Corriente (firmware 1.6) | Una lectura del ADC cada 23 ms con un temporizador (sin ráfagas, para no perturbar el Wi-Fi) y RMS cada 2,3 s; API `load` y web. Atasco: > 14 A durante 4 s ⇒ abre. Sobrecarga: > 12 A durante 60 s. Contacto soldado: corriente con el relé abierto ⇒ alarma. Apagado automático: espera hasta 15 min a que pare el compresor | Rotor bloqueado sin disparo térmico, sobrecargas y desgaste de contactos. U4 satura a ±20 A, por eso el umbral de atasco es 14 A |
 
 Una orden que viola un tiempo **se aplaza, no se pierde**. Ninguna orden, ni de la web ni de LoadPilot, se salta la guarda.
