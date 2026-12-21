@@ -18,7 +18,7 @@
 A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A** from an ESP-12F. It is powered directly from the mains through an isolated HLK-PM01 supply and integrates input protection (time-lag fuse and varistor), a 16 A Omron G5RL power relay, status indicators and a programming header. Since v3.2 it can drive a **refrigerator compressor**: an optocoupler tells the firmware within 50 ms that the mains has dropped, and the firmware never restarts the compressor before 5 minutes. All components sit on the top side (single-sided assembly), and the board is ready to be ordered **fully assembled from JLCPCB** (SMD and THT), with no hand soldering.
 
 > [!NOTE]
-> **Status.** **v3.1** has been manufactured and assembled by JLCPCB and tested on the bench. **v3.2**, described on this page (mains-loss sensor, current sensor, load snubber and single-sided assembly for refrigerator compressors), is designed and verified in KiCad but **not yet ordered**. Firmware on `main`: 1.6.4 (not yet tested on a board). Designed for **110–120 VAC**; for 230 VAC see [Safety](#safety).
+> **Status.** **v3.1** has been manufactured and assembled by JLCPCB and tested on the bench. **v3.2**, described on this page (mains-loss sensor, current sensor, load snubber and single-sided assembly for refrigerator compressors), is designed and verified in KiCad but **not yet ordered**. Firmware on `main`: 1.6.4 (not yet tested on a board). Designed for **110–120 VAC**; a **230 VAC** variant (design only, not certified) is in [`eu-230v/`](eu-230v/).
 
 > [!WARNING]
 > This design operates at **mains voltage**. Assembly, testing and installation must be carried out by qualified people. Read the [Safety](#safety) section before connecting the board.
@@ -128,6 +128,7 @@ Pin 1 (square pad) = GND; pin 2 = 5 V. Labeled on the silkscreen.
 ├── rele-esp12f.kicad_pcb      PCB layout
 ├── rele-esp12f.kicad_dru      Custom design rules (mains isolation)
 ├── 3dmodels/                  STEP models missing from the KiCad library (K1, F1, SW1/SW2)
+├── eu-230v/                   230 VAC variant (design only): KiCad project, rules, production files
 ├── fabrication/               Production package for JLCPCB
 │   ├── gerbers/               Gerbers and drill files (Excellon)
 │   ├── gerbers_JLCPCB.zip     Gerbers + drill files + CPL, ready to upload
@@ -244,7 +245,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 
 ## Safety
 
-- **110–120 VAC mains.** The 07D221K varistor is rated for that voltage. For 230 VAC it must be replaced (e.g. with a 07D471K). F1 is suitable for both voltages.
+- **110–120 VAC mains.** The 07D221K varistor is rated for that voltage. Do not connect this board to 230 VAC: the [`eu-230v/`](eu-230v/) variant changes the varistor, the mains-sense resistors and the isolation distances for it. F1 is suitable for both voltages.
 - **The load current does not flow through F1**, which only protects the supply. Install a circuit breaker or fuse of **≤ 10 A** upstream, dedicated to this output. For a compressor it must ride through the 35-55 A start: a C-curve breaker (a B curve can trip at 30-50 A) or a North American thermal-magnetic breaker. The same breaker also backs up F1, whose breaking capacity is 35 A, if the supply branch fails short. An on-board fuse would not have enough breaking capacity for a mains short circuit.
 - **Never connect J3 while the board is connected to mains.**
 - **Protective earth does not pass through the board or the enclosure.** If the appliance has an earth conductor (a refrigerator is class I), join it straight from the supply to the appliance, outside the enclosure (for example with a lever connector in the junction box).

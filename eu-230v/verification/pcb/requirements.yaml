@@ -1,0 +1,32 @@
+# Project requirements. Inherits kicad-verify's base requirements (see `kicadverify requirements`).
+params:
+  # U2: the KiCad ESP-12E footprint art crosses pads 1, 8, 15 and 22; same art as the v3.1 board JLCPCB fabricated
+  pcb: {silk_pads_ok: ["U2*"]}
+  # MH1/MH2 must match the M2 standoffs of enclosure/generate_enclosure.py (MH = (51.2, 8.4), (63.9, 2.6) from the bottom-left corner)
+  mounting_holes: {drill_mm: 2.2, tol_mm: 0.1, expected: [[151.2, 140.6], [163.9, 146.4]]}
+  # Order: JLCPCB standard 2-layer, 1 oz, 1.6 mm, full PCBA
+  fab:
+    profile: jlcpcb-1-2-layer-standard
+  isolation:
+    barriers:
+      - name: mains to low voltage
+        a: {netclass: MAINS}
+        required_mm: 5.0
+        source: {kind: standard, ref: "Reinforced creepage for 250 V working voltage, pollution degree 2, material group III: 2 x 2.5 mm (IEC 60664-1 Table F.4 / IEC 62368-1 Table 17; see eu-230v/README.md); rule 'Mains 230 VAC to low voltage' (5 mm)",
+                 file: rele-esp12f-230v.kicad_dru}
+      - name: line to neutral
+        a: {nets: ["/L_F", "/L_LINE", "/L_IN", "/L_OUT", "/OPTO_R", "/OPTO_R2"]}
+        b: {nets: ["/N", "/SNUB"]}
+        required_mm: 2.5
+        source: {kind: standard, ref: "Basic creepage for 250 V working voltage, pollution degree 2, material group III: 2.5 mm (IEC 60664-1 Table F.4 / IEC 62368-1 Table 17; see eu-230v/README.md); rule 'Line to neutral (230 V)'",
+                 file: rele-esp12f-230v.kicad_dru}
+  # min_power_width_mm: 0.4
+  # D4 clamps the U3 LED: its cathode (/OPTO_A) sits at the LED forward voltage above /N on the half-cycle that conducts
+  net_voltages: {"/N": 0, "/OPTO_A": 1.2}
+  # net_voltages: {"/VIN": 12}
+  # mounting_holes: {drill_mm: 3.2, tol_mm: 0.1, expected: [[10, 10], [90, 10]]}
+  # interface: {step_user_origin: "100x149mm"}
+requirements: []
+  # - {id: PRJ-001, method: model, text: "Relay contacts rated for 10 A at 250 VAC"}
+disable: []
+  # - PCB-PINS-001

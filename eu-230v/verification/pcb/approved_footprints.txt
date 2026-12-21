@@ -1,0 +1,7 @@
+# Footprints outside the KiCad library defaults, approved for the 230 V variant.
+# PS1, U2 and J1: same footprints as the v3.1 board that JLCPCB fabricated and assembled.
+# RV1: same footprint as v3.1; the 07D471K (LCSC C28756) has the same 5 mm lead pitch (JLCPCB part page).
+Converter_ACDC:Converter_ACDC_Hi-Link_HLK-PMxx
+RF_Module:ESP-12E
+TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal
+Varistor:RV_Disc_D7mm_W3.4mm_P5mm
