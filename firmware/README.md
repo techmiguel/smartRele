@@ -82,6 +82,10 @@ pio run -e esp12f_ota -t upload --upload-port smartrele-xxxxxx.local
 
 - **LoadPilot** (v1.4 or later already installed): send the `.bin` to the LoadPilot Telegram bot and pick the relay. It travels over ESP-NOW and is checked by the relay before it is installed (see [LoadPilot master over ESP-NOW](#loadpilot-master-over-esp-now-v14)).
 
+### Prebuilt binaries
+
+Each firmware release on GitHub (*SmartRele firmware X.Y.Z*, tag `fw-vX.Y.Z`) carries `smartrele-X.Y.Z-esp12f.bin` and its SHA-256, built by CI from that tag. Any of the three options above takes this file in place of `.pio/build/esp12f/firmware.bin`. To publish one, set `FW_VERSION` in `platformio.ini`, add a `## [firmware X.Y.Z]` section to `CHANGELOG.md`, then tag the commit and push the tag (`git tag fw-vX.Y.Z && git push origin fw-vX.Y.Z`): the workflow stops without publishing if the tag, `FW_VERSION` and the changelog disagree, or if a test or the build fails. Hardware releases keep their `vX` tags.
+
 The relay keeps its state while the update is written. The restart that follows briefly releases it, and then the *state at power-up* setting (or the cyclic routine, if it was active) is applied.
 
 ## Getting started
