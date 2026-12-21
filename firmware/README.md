@@ -133,7 +133,7 @@ Every command goes through a compressor guard (`lib/guard`, tested with `pio tes
 | Delay after boot or after a mains cut | 5 min |
 | Minimum on time (automatic commands: timer, routine, schedules, LoadPilot) | 2 min |
 | Starts per hour | 6 at most |
-| Mains cut (v3.2 board) | relay released within 40 ms, then the 5 min delay restarts |
+| Mains cut (v3.2 board) | relay released within 50 ms (40 ms without a pulse, checked every 10 ms), then the 5 min delay restarts |
 | Locked rotor (v3.2, U4) | > 14 A for 4 s: open |
 | Repeated trips (v3.2, U4) | 3 locked-rotor or overload trips in 1 h lock the relay open until the board restarts (*Ajustes* → restart, `POST /api/reboot` or a power cycle) |
 | Overload (v3.2, U4) | > 12 A for 60 s: open |
