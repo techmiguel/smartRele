@@ -39,6 +39,16 @@ Changes needed to drive a refrigerator compressor, on top of the v3.1 board as m
 - **BOM fix**: the 10 nF line had an unquoted comma in its comment, which would have shifted the columns in JLCPCB's importer and left C8, C11 and C13 unplaced. Found by the independent review.
 - **Board 66.5 × 54 mm** (was 49 mm): the bottom edge moved 5 mm down and J1 moved with it, so the wire entry stays at the edge. N, L_OUT and L_IN reach J1 with the same track widths. Enclosure regenerated for the new size (interference with the 98 solids of the assembled PCB: 0 mm³).
 
+## [firmware 1.6.4] — 2026-12-21
+
+### Added
+- **Nominal mains voltage setting, 120 or 230 V** (*Ajustes → Tensión de la red*, `mainsV` in `GET/POST /api/config`, saved in `/config.json`). It scales the displayed apparent power and energy (`load.va`, `load.wh`; `load.volts` in `GET /api/status` says which voltage was used). Default 120 V: installed boards and configs saved by earlier versions show the same figures as before. The web page now labels them VA and kVAh, which is what they always were (no voltage or power factor is measured).
+- Native test `test_mains`: builds `src/mains.cpp` unchanged on a PC and feeds it optocoupler edges at 50 and 60 Hz. No false outage with ±2 ms edge jitter at any ticker phase; 40 and 60 ms cuts are always caught; a 30 ms cut is caught only when it removes two edges (one missing edge leaves a 33 or 40 ms gap, under `LOSS_MS`). The relay pin drops 41 to 50 ms after the last edge (`LOSS_MS` plus one 10 ms check), at most 49 ms after the cut starts.
+
+### Not changed
+- **Protections.** The compressor guard still receives the 120 V stand-in while U3 sees the mains and 0 V when it is lost (`GUARD_VOLTS` in `relay.cpp`), with its 90/95/135/140 V window untouched, whatever the setting says: a 230 V stand-in would sit above the 140 V overvoltage level and the relay would never close. Current levels, delays and the 40 ms mains-loss window are unchanged.
+- **The hardware.** The setting does not make a v3.1 or v3.2 board fit for 230 VAC: RV1 (07D221K) and R10/R11 are sized for 110–120 VAC.
+
 ## [firmware 1.6.3] — 2026-12-16
 
 ### Security

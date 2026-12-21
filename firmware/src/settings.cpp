@@ -67,6 +67,8 @@ void load() {
   copyStr(settings.ntpServer, sizeof(settings.ntpServer), doc["ntp"] | "pool.ntp.org");
   uint8_t pm = doc["powerOn"] | 0;
   settings.powerOn = pm <= 2 ? static_cast<PowerOnMode>(pm) : PowerOnMode::Off;
+  uint16_t mv = doc["mainsV"] | 120;  // absent in configs saved before 1.6.4
+  settings.mainsVolts = mv == 230 ? 230 : 120;
 
   JsonObject c = doc["cycle"];
   settings.cycle.enabled = c["enabled"] | false;
@@ -99,6 +101,7 @@ bool save() {
   doc["tz"] = settings.tz;
   doc["ntp"] = settings.ntpServer;
   doc["powerOn"] = static_cast<uint8_t>(settings.powerOn);
+  doc["mainsV"] = settings.mainsVolts;
   JsonObject c = doc["cycle"].to<JsonObject>();
   c["enabled"] = settings.cycle.enabled;
   c["on"] = settings.cycle.onSec;

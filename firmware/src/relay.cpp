@@ -6,6 +6,11 @@
 #include "mains.h"
 
 namespace {
+// The board measures no voltage. The guard gets a stand-in: 120 V (inside its 90-140 V window, Guard.h CMP-7) while
+// U3 sees the mains, 0 when the mains is lost. It stays 120 whatever settings.mainsVolts says: 230 would sit above
+// the 140 V overvoltage level and the relay would never close. settings.mainsVolts only scales the displayed power.
+constexpr float GUARD_VOLTS = 120.0f;
+
 guard::Guard* g = nullptr;  // the only path to the pin: it may defer a close, never skip a protection
 bool state = false;         // requested state (the guard decides the contact)
 bool pin = false;
@@ -96,8 +101,8 @@ void loop() {
     Serial.println(F("[relay] mains lost: open, start-up delay restarted"));
   }
   // Amps from U4 (v3.2 boards; 0 on v3.1, where the stall, overload and weld checks never fire and a soft off
-  // opens at once). Volts: nominal while the mains is present, 0 when lost (opens and holds via the window).
-  g->update(now, guard::Meas{true, mains::present() ? 120.0f : 0.0f, load::amps()});
+  // opens at once). Volts: GUARD_VOLTS while the mains is present, 0 when lost (opens and holds via the window).
+  g->update(now, guard::Meas{true, mains::present() ? GUARD_VOLTS : 0.0f, load::amps()});
   if (g->relayOn() != pin) {
     pin = g->relayOn();
     digitalWrite(PIN_RELAY, pin ? HIGH : LOW);

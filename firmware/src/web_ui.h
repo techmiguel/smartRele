@@ -115,6 +115,8 @@ hr{border:0;border-top:1px solid var(--ln);margin:22px 0 4px}
 <label for="cname">Nombre del dispositivo</label><input id="cname" maxlength="32">
 <label for="cpo">Al volver la luz</label>
 <select id="cpo"><option value="0">Apagado</option><option value="1">Encendido</option><option value="2">Último estado</option></select>
+<label for="cmv">Tensión de la red (solo cambia la potencia mostrada)</label>
+<select id="cmv"><option value="120">120 V</option><option value="230">230 V</option></select>
 <label for="cpw">Contraseña de acceso (usuario admin)</label><input id="cpw" type="password" maxlength="32" autocomplete="new-password">
 <label for="cap">Wi-Fi propia del relé</label><input id="cap" maxlength="32" placeholder="Nombre">
 <input id="capw" type="password" maxlength="63" autocomplete="new-password" placeholder="Contraseña: sin cambios" style="margin-top:8px">
@@ -148,7 +150,7 @@ function render(){
  b.className=on?'go-off':'go-on';$('pwt').textContent=on?'OFF':'ON';b.setAttribute('aria-label',on?'Apagar':'Encender');
  const HOLD={'power-on delay':'espera de arranque','min off':'reposo mínimo del compresor','ops limit':'límite de maniobras por hora','voltage':'sin red','lockout':'bloqueado'};
  $('stl').textContent=on&&!st.relay.on?'Esperando · '+(HOLD[st.relay.hold]||st.relay.hold):(st.relay.on?'Encendido':'Apagado');$('stt').textContent=clk(st.relay.since+e);
- const L=st.load;$('pwr').textContent=L&&L.sensed?L.amps.toFixed(2)+' A · ≈'+L.va+' W · '+(L.wh/1000).toFixed(2)+' kWh':'';
+ const L=st.load;$('pwr').textContent=L&&L.sensed?L.amps.toFixed(2)+' A · ≈'+L.va+' VA a '+(L.volts||120)+' V · '+(L.wh/1000).toFixed(2)+' kVAh':'';
  if($('name').textContent!==st.name){$('name').textContent=st.name;document.title=st.name}
  let tt='',ct='';
  if(st.timer.active)tt={on:'Se enciende',off:'Se apaga',toggle:'Cambia'}[st.timer.action]+' en '+clk(st.timer.remaining-e);
@@ -188,7 +190,7 @@ function startCycle(){const n=getW('cnh')*3600+getW('cnm')*60,f=getW('cfh')*3600
  if(n<300||f<300)return toast('Cada fase necesita al menos 5 minutos (protección del compresor)');
  api('POST','/api/cycle',{on:n,off:f},'Rutina iniciada').then(r=>{if(r)closeSheet()})}
 async function loadCfg(){try{const c=await(await fetch('/api/config')).json();
- $('cname').value=c.name;$('cpo').value=c.powerOn;if(!$('ws').value)$('ws').value=c.ssid;$('cap').value=$('cap').dataset.v=c.apSsid;
+ $('cname').value=c.name;$('cpo').value=c.powerOn;$('cmv').value=c.mainsV==230?'230':'120';if(!$('ws').value)$('ws').value=c.ssid;$('cap').value=$('cap').dataset.v=c.apSsid;
  $('cpw').placeholder=c.auth?'Sin cambios':'Obligatoria: 8 a 32 caracteres'}catch(e){}}
 function saveCfg(){const n=$('cname').value.trim(),p=$('cpw').value,a=$('cap').value.trim(),ap=$('capw').value;
  if(!n)return toast('Escribe un nombre');
@@ -197,7 +199,7 @@ function saveCfg(){const n=$('cname').value.trim(),p=$('cpw').value,a=$('cap').v
  if(p&&p.length<8)return toast('La contraseña necesita 8 caracteres o más');
  if(!a||new TextEncoder().encode(a).length>32)return toast('Nombre de la Wi-Fi: 1 a 32 caracteres');
  if(ap&&ap.length<8)return toast('La clave de la Wi-Fi necesita 8 caracteres o más');
- const b={name:n,powerOn:+$('cpo').value};if(p)b.adminPass=p;if(a!=$('cap').dataset.v)b.apSsid=a;if(ap)b.apPass=ap;
+ const b={name:n,powerOn:+$('cpo').value,mainsV:+$('cmv').value};if(p)b.adminPass=p;if(a!=$('cap').dataset.v)b.apSsid=a;if(ap)b.apPass=ap;
  const rs=p||ap||b.apSsid;
  api('POST','/api/config',b,rs?'Guardado. Reiniciando…':'Guardado').then(r=>{if(r){$('cpw').value=$('capw').value='';closeSheet()}})}
 function saveWifi(){const s=$('ws').value.trim(),p=$('wp').value;

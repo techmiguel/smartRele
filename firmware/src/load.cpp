@@ -3,6 +3,8 @@
 #include <Ticker.h>
 #include <math.h>
 
+#include "settings.h"
+
 namespace {
 // One ADC read every 23 ms from an SDK timer, never a burst: frequent analogRead() calls on the ESP8266 disturb
 // Wi-Fi. 23 ms is not a multiple of the mains period (16.7 ms at 60 Hz, 20 ms at 50 Hz), so successive reads land
@@ -14,7 +16,6 @@ constexpr int N = 100;  // 2.3 s window; restart() drops it when the relay opens
 // shortcut: nominal scale (ADC gain +-5 %, sensor +-2.5 %); calibrate against a clamp meter on the bench and adjust.
 constexpr float A_PER_COUNT = (1.0f / 1023) * (57.0f / 10) / 0.100f;
 constexpr float NOISE_A = 0.15f;  // about 3 ADC counts RMS: below this the reading is noise
-constexpr float VNOM = 120.0f;
 // Zero current reads VCC/2 = 2.5 V -> 0.439 V -> ~449 counts; outside this window U4 is not there.
 constexpr float MID_MIN = 300, MID_MAX = 600;
 
@@ -63,7 +64,7 @@ void loop() {
   present = mean > MID_MIN && mean < MID_MAX;
   float a = present && var > 0 ? sqrtf(var) * A_PER_COUNT : 0;
   irms = a < NOISE_A ? 0 : a;
-  energyWh += VNOM * irms * float(now - last) / 3.6e6f;  // this window's current over its own duration
+  energyWh += load::volts() * irms * float(now - last) / 3.6e6f;  // this window's current over its own duration
   last = now;
 }
 
@@ -79,7 +80,8 @@ void restart() {
 
 bool sensed() { return present; }
 float amps() { return irms; }
-float va() { return VNOM * irms; }
+float volts() { return float(settings.mainsVolts); }
+float va() { return volts() * irms; }
 float wh() { return energyWh; }
 
 }  // namespace load

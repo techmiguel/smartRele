@@ -122,6 +122,16 @@ void test_undervoltage_hysteresis() {
   TEST_ASSERT_FALSE(g.alarms() & A_UNDERVOLT);
 }
 
+// relay.cpp feeds the guard a 120 V stand-in (GUARD_VOLTS), never the 230 V display setting: with the default
+// 120 V window a 230 V reading is an overvoltage and the relay would never close.
+void test_230v_reading_never_closes_with_120v_window() {
+  Guard g(0);
+  g.command(0, true, true, false);
+  run(g, 0, 400000, {true, 230.0f, 0.0f});
+  TEST_ASSERT_FALSE(g.relayOn());
+  TEST_ASSERT_EQUAL(int(Hold::Voltage), int(g.hold()));
+}
+
 void test_stall_trip_and_lockout() {
   Guard g(0);
   uint32_t t = boot_on(g);
@@ -226,6 +236,7 @@ int main() {
   RUN_TEST(test_soft_off_gives_up_after_15_min);
   RUN_TEST(test_ops_per_hour_limit);
   RUN_TEST(test_undervoltage_hysteresis);
+  RUN_TEST(test_230v_reading_never_closes_with_120v_window);
   RUN_TEST(test_stall_trip_and_lockout);
   RUN_TEST(test_overload_levels);
   RUN_TEST(test_welded_contact_alarm);

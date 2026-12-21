@@ -149,7 +149,8 @@ void handleStatus() {
   JsonObject ld = doc["load"].to<JsonObject>();
   ld["sensed"] = load::sensed();  // false on a v3.1 board (no U4)
   ld["amps"] = roundf(load::amps() * 100) / 100;
-  ld["va"] = roundf(load::va());   // apparent power at 120 V
+  ld["volts"] = roundf(load::volts());  // nominal voltage used for va and wh (setting, not measured)
+  ld["va"] = roundf(load::va());   // apparent power at that voltage
   ld["wh"] = roundf(load::wh() * 10) / 10;  // since boot
 
   JsonObject t = doc["timer"].to<JsonObject>();
@@ -306,6 +307,7 @@ void handleConfigGet() {
   doc["tz"] = settings.tz;
   doc["ntp"] = settings.ntpServer;
   doc["powerOn"] = static_cast<uint8_t>(settings.powerOn);
+  doc["mainsV"] = settings.mainsVolts;
   doc["ssid"] = settings.wifiSsid;
   doc["apSsid"] = network::apSsid();
   doc["auth"] = settings.adminPass[0] != 0;
@@ -343,6 +345,11 @@ void handleConfigSet() {
     if (pm < 0 || pm > 2) return sendError(400, F("powerOn: 0, 1 or 2"));
     settings.powerOn = static_cast<PowerOnMode>(pm);
     if (settings.powerOn == PowerOnMode::Last) store::saveRelayState(relay::isOn());
+  }
+  if (!doc["mainsV"].isNull()) {
+    int mv = doc["mainsV"] | -1;
+    if (mv != 120 && mv != 230) return sendError(400, F("mainsV: 120 or 230"));
+    settings.mainsVolts = mv;  // display only: the protections do not read it
   }
   bool needRestart = false;
   if (doc["adminPass"].is<const char*>()) {
