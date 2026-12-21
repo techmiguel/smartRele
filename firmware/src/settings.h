@@ -39,6 +39,9 @@ struct Settings {
   char tz[64] = "UTC0";      // POSIX time zone, e.g. "COT5" or "CET-1CEST,M3.5.0,M10.5.0/3"
   char ntpServer[48] = "pool.ntp.org";
   PowerOnMode powerOn = PowerOnMode::Off;
+  // Nominal mains voltage, 120 or 230. Only scales the displayed apparent power and energy (load::va(), wh()):
+  // no protection reads it (see relay.cpp, GUARD_VOLTS). Default 120 keeps installed boards as they were.
+  uint16_t mainsVolts = 120;
   CycleConfig cycle;
   Schedule schedules[MAX_SCHEDULES];
   uint8_t scheduleCount = 0;

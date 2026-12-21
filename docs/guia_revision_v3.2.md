@@ -288,7 +288,7 @@ Cada bloque tiene cuatro partes:
 
 **Límites**
 - Rango ±20 A: el pico de arranque satura, así que solo se mide la corriente en marcha.
-- No mide tensión: la potencia es aparente, a 120 V nominales. La real del compresor es menor (factor de potencia 0,7–0,9).
+- No mide tensión: la potencia es aparente, a la tensión nominal elegida en *Ajustes* (120 V por defecto, o 230 V; desde el firmware 1.6.4). Ese ajuste solo cambia la potencia mostrada: no hace apta la placa para 230 VAC. La real del compresor es menor (factor de potencia 0,7–0,9).
 - Escala nominal (±5 %): compárala con una pinza amperimétrica en el banco.
 
 **Cobre del primario**
