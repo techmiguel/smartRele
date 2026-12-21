@@ -116,6 +116,8 @@ Ordered by how much each one blocks CE marking.
 
 **Proposal (needs Migue's decision):** replace PS1 with a 5 V module of the same power class that has a published EN/IEC 62368-1 (or IEC 61558) certificate and ≥ 3000 VAC input–output, and set F1 to its datasheet value. This changes the footprint and the layout of the top-left corner, so it is a hardware task of its own.
 
+**Status (2026-12-21):** a separate version of this board with a Mean Well IRM-03-5 (TÜV EN 62368-1, 4.2 kVAC) is in [`eu-230v-irm03/`](../eu-230v-irm03/); this folder keeps the HLK-PM01. Its open points (pin 5, fuse condition, certificate lookup) are in [`eu-230v-irm03/README.md`](../eu-230v-irm03/README.md#open-points-before-an-order).
+
 ### 2. Firmware: password and update paths (EN 18031-1)
 
 Findings from reading `firmware/` on `main` (1.6.4), **not tested on a board**:

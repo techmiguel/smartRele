@@ -18,7 +18,7 @@
 A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A** from an ESP-12F. It is powered directly from the mains through an isolated HLK-PM01 supply and integrates input protection (time-lag fuse and varistor), a 16 A Omron G5RL power relay, status indicators and a programming header. Since v3.2 it can drive a **refrigerator compressor**: an optocoupler tells the firmware within 50 ms that the mains has dropped, and the firmware never restarts the compressor before 5 minutes. All components sit on the top side (single-sided assembly), and the board is ready to be ordered **fully assembled from JLCPCB** (SMD and THT), with no hand soldering.
 
 > [!NOTE]
-> **Status.** **v3.1** has been manufactured and assembled by JLCPCB and tested on the bench. **v3.2**, described on this page (mains-loss sensor, current sensor, load snubber and single-sided assembly for refrigerator compressors), is designed and verified in KiCad but **not yet ordered**. Firmware on `main`: 1.6.4 (not yet tested on a board). Designed for **110–120 VAC**; a **230 VAC** variant (design only, not certified; CE marking checklist in [`eu-230v/COMPLIANCE.md`](eu-230v/COMPLIANCE.md)) is in [`eu-230v/`](eu-230v/).
+> **Status.** **v3.1** has been manufactured and assembled by JLCPCB and tested on the bench. **v3.2**, described on this page (mains-loss sensor, current sensor, load snubber and single-sided assembly for refrigerator compressors), is designed and verified in KiCad but **not yet ordered**. Firmware on `main`: 1.6.4 (not yet tested on a board). Designed for **110–120 VAC**; a **230 VAC** variant (design only, not certified; CE marking checklist in [`eu-230v/COMPLIANCE.md`](eu-230v/COMPLIANCE.md)) is in [`eu-230v/`](eu-230v/), and a version of it with a certified Mean Well IRM-03-5 supply in [`eu-230v-irm03/`](eu-230v-irm03/).
 
 > [!WARNING]
 > This design operates at **mains voltage**. Assembly, testing and installation must be carried out by qualified people. Read the [Safety](#safety) section before connecting the board.
@@ -129,6 +129,7 @@ Pin 1 (square pad) = GND; pin 2 = 5 V. Labeled on the silkscreen.
 ├── rele-esp12f.kicad_dru      Custom design rules (mains isolation)
 ├── 3dmodels/                  STEP models missing from the KiCad library (K1, F1, SW1/SW2)
 ├── eu-230v/                   230 VAC variant (design only): KiCad project, rules, production files
+├── eu-230v-irm03/             230 VAC variant with a Mean Well IRM-03-5 supply (design only)
 ├── fabrication/               Production package for JLCPCB
 │   ├── gerbers/               Gerbers and drill files (Excellon)
 │   ├── gerbers_JLCPCB.zip     Gerbers + drill files + CPL, ready to upload

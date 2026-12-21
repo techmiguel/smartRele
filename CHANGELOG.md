@@ -2,6 +2,15 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [v3.2-230V-IRM] — 2026-12-21
+
+Separate version of the 230 VAC variant in [`eu-230v-irm03/`](eu-230v-irm03/) with a certified supply; [`eu-230v/`](eu-230v/) keeps the HLK-PM01 and is unchanged. Design only: not ordered, not tested, not certified. Sources, measured distances and open points are in [`eu-230v-irm03/README.md`](eu-230v-irm03/README.md).
+
+- **PS1 Mean Well IRM-03-5** (LCSC C6969425) instead of the HLK-PM01: same 5 V / 600 mA, TÜV-certified to EN 62368-1 (certificate R 50442523 per Mean Well's declaration), 4.2 kVAC input–output, no external parts required. 37 × 24 mm instead of 34 × 20 mm, turned 90° with its outputs at the top right; drills 0.9 mm; pin 5 (NC) unconnected with a 1 mm keep-out rule.
+- To fit it: U3 and D4 up 1.0 mm, RV1 down 1.4 mm, F1 1.0 mm, C10 1.35 mm, R13 0.53 mm; L_F, N and +5V rerouted around the new pins.
+- **C1 100 µF 16 V Ø5 mm** (Rubycon 16YXJ100M5X11, C108735) instead of 220 µF Ø6.3 mm: 5.5 mm are left between PS1 and K1, and Mean Well asks for no output capacitor.
+- Measured: mains to low-voltage pours 5.50 mm, to low-voltage pads and tracks 5.07 mm (N track to PS1 +Vo), line to neutral 2.54 mm. ERC and DRC 0 errors with KiCad 10.0.9, schematic parity clean, kicad-verify 0.8.0 `fab` gate passes. About 2.2 USD more per board.
+
 ## [v3.2-230V] — 2026-12-21
 
 ### CE marking checklist (2026-12-21)

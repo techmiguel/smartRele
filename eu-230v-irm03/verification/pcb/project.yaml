@@ -1,0 +1,3 @@
+name: "rele-esp12f-230v-irm03"
+status: dev            # dev | release   (set by `kicadverify release`)
+reviewer_model: opus   # model used by `kicadverify review`
