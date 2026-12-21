@@ -2,6 +2,17 @@
 
 All notable hardware revisions are documented here, together with the engineering rationale behind each change.
 
+## [v3.2-230V] — 2026-12-21
+
+230 VAC 50 Hz variant of v3.2 in its own KiCad project, [`eu-230v/`](eu-230v/); the 110–120 VAC board is unchanged. Design only: not ordered, not tested, not certified. Sources, measured distances and open points are in [`eu-230v/README.md`](eu-230v/README.md).
+
+- **RV1 07D471K** (300 VAC continuous, LCSC C28756) instead of the 07D221K; same 7 mm disc and 5 mm pitch.
+- **Mains-sense feed: three 47 kΩ 2512 in series** (R10, R11 and the new R16, all C95455). At 253 V each sees 84 Vrms and 151 mW; the U3 LED current (1.47–1.79 mA RMS over 207–253 V) is at least that of the 120 V board. U3, D4, C11 and R12 moved right along the top band to make room.
+- **Mains ↔ low voltage: 5 mm clearance and 5 mm creepage rules** (reinforced insulation at 250 V, pollution degree 2, material group III); low-voltage pours keep 5.5 mm. Measured: 5.50 mm to the pours, 5.54 mm to the nearest low-voltage pad.
+- **Line ↔ neutral: 2.5 mm rule.** J1 pads Ø2.54 mm (were Ø2.6 mm), the N track on B.Cu turns away from PS1 pin 1, C10 moved 0.1 mm away from F1.
+- U4 pad 11 (GND) gets a track and via: with the pour 5.5 mm from mains it reached the pad with one thermal spoke only.
+- ERC and DRC 0 errors with KiCad 10.0.9, schematic parity clean, kicad-verify 0.8.0 `fab` gate passes. Open before any order: the HLK-PM01 is specified for 2500 VAC input–output, below the usual 3000 VAC for reinforced insulation at 230 V.
+
 ## [v3.2] — 2026-12-09
 
 Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The clearance rules are unchanged; the board grows 5 mm to hold the load snubber, and the enclosure grows with it.
