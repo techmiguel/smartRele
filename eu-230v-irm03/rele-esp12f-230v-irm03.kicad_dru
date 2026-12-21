@@ -43,8 +43,6 @@
 (rule "Line to neutral (230 V), reverse order"
   (constraint clearance (min 2.5mm))
   (condition "(B.NetName == '/N' || B.NetName == '/SNUB') && (A.NetName == '/L_F' || A.NetName == '/L_LINE' || A.NetName == '/L_IN' || A.NetName == '/L_OUT' || A.NetName == '/OPTO_R' || A.NetName == '/OPTO_R2')"))
-# Mean Well IRM-03-5 (PS1) pin 5 is NC per Mean Well's pin table and left unconnected; keep other
-# copper at least 1 mm away from it, since its potential inside the module is not documented.
-(rule "PS1 pin 5 (NC) keep-out"
-  (constraint clearance (min 1mm))
-  (condition "A.NetName == 'unconnected-(PS1-NC-Pad5)'"))
+# Mean Well IRM-03-5 (PS1) pin 5 is NC per Mean Well's pin table, but its potential inside the module
+# is not documented; it is treated as mains (netclass MAINS via the net pattern in the project file),
+# so the 5 mm / 5.5 mm rules above keep low-voltage copper away from it.

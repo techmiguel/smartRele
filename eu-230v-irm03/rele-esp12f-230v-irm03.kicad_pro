@@ -595,6 +595,10 @@
       },
       {
         "netclass": "MAINS",
+        "pattern": "unconnected-(PS1-NC-Pad5)"
+      },
+      {
+        "netclass": "MAINS",
         "pattern": "L_IN"
       },
       {

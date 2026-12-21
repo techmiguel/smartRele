@@ -14,14 +14,14 @@ The HLK-PM01 datasheet cites EN 60950, which was withdrawn in 2020, gives 2500 V
 | | HLK-PM01 (`eu-230v/`) | IRM-03-5 (this version) |
 |---|---|---|
 | Safety standards | EN 60950 in the datasheet copy | IEC/UL 62368-1, TÜV BS EN/EN 62368-1, EN 60335-1, EN 61558-1/-2-16 |
-| Certificate | none named | TÜV R 50442523 (Mean Well UK declaration, 2021) |
+| Certificate | none named | TÜV Rheinland R 50442523, type approval for IRM-03-XY to EN 62368-1:2014+A11, issued 2019-07-23, shown as valid on Certipedia (read 2026-12-21) |
 | Input–output isolation | 2500 VAC (datasheet copy) | 4.2 kVAC (specification 2025-08-08; 3 kVAC in the 2022 edition) |
 | Input range | 90–264 VAC | 85–305 VAC, OVC II up to 2000 m |
 | External parts asked for | 0.5 A fuse (datasheet copy), 100–220 µF output capacitor | none |
 | Body | 34 × 20 × 15 mm | 37 × 24 × 15 mm |
 | LCSC / price | C209903, from 1.77 USD | C6969425 (JLCPCB extended part), from 3.94 USD |
 
-Sources: [IRM-03 specification](https://www.meanwell.com/Upload/PDF/IRM-03/IRM-03-SPEC.PDF) (file dated 2025-08-08; the [2022 edition](https://static.rapidonline.com/pdf/05-0926_v1.pdf) gives 3 kVAC), [Mean Well UK declaration of conformity for the IRM-03](https://www.mouser.com/catalog/additional/MEAN_WELL_IRM_03_UK_dec.pdf) (certificate number), [LCSC C6969425](https://www.lcsc.com/product-detail/C6969425.html) and [LCSC C209903](https://www.lcsc.com/product-detail/C209903.html) (prices and stock read on 2026-12-21), [HLK-PM01 datasheet copy](https://cdn.hackaday.io/files/1813827760247488/Datasheet-HLK-PM01.pdf). The TÜV certificate itself was **not** looked up in TÜV's database.
+Sources: [IRM-03 specification](https://www.meanwell.com/Upload/PDF/IRM-03/IRM-03-SPEC.PDF) (file dated 2025-08-08; the [2022 edition](https://static.rapidonline.com/pdf/05-0926_v1.pdf) gives 3 kVAC), [Mean Well UK declaration of conformity for the IRM-03](https://www.mouser.com/catalog/additional/MEAN_WELL_IRM_03_UK_dec.pdf) (certificate number), [LCSC C6969425](https://www.lcsc.com/product-detail/C6969425.html) and [LCSC C209903](https://www.lcsc.com/product-detail/C209903.html) (prices and stock read on 2026-12-21), [HLK-PM01 datasheet copy](https://cdn.hackaday.io/files/1813827760247488/Datasheet-HLK-PM01.pdf). The certificate was looked up on [TÜV Rheinland Certipedia](https://www.certipedia.com/certificates/50442523): holder MEAN WELL Enterprises, "built-in switching power supply", models IRM-03-XY, valid. It cites the 2014 edition of EN 62368-1, whose date of withdrawal was extended to 2026-01-07 ([TÜV SÜD notice](https://www.tuvsud.com/zh-tw/press-and-media/2024/may/en-62368-1-2014-or-en-62368-1-2014-a11-2017-extends-standard-validity-to-2026-01-07)); the CB report to the current edition is part of the request to Mean Well below.
 
 Also considered: the Mornsun LD03-23B05R2 (4 kVAC, but it needs a 1 A fuse, a 12 Ω 3 W wire-wound resistor and an output capacitor, and its datasheet names no certification body) and the Mean Well IRM-02-5 (2 W, 400 mA, short of the ~0.5 A peak budget). No certified module with the HLK-PM01 pinout and size was found.
 
@@ -30,13 +30,14 @@ Also considered: the Mornsun LD03-23B05R2 (4 kVAC, but it needs a 1 A fuse, a 12
 | Item | `eu-230v/` | This version | Why |
 |---|---|---|---|
 | PS1 | HLK-PM01, Hi-Link footprint, origin (104.4, 109.5) | **IRM-03-5**, KiCad `Converter_ACDC_MeanWell_IRM-03-xx_THT` turned 90°, origin (103.67, 121.78): AC pins at the bottom left, outputs at the top right | Certified supply |
-| PS1 pads | — | All drills 0.9 mm (pins 0.6 ± 0.1 mm); pads 1 and 3 Ø1.8 mm, pads 5, 14 and 16 Ø1.6 mm; pin 5 (NC) unconnected, with a 1 mm keep-out rule | Keeps the +Vo pad 5 mm from the top-band mains pads |
+| PS1 pads | — | All drills 1.0 mm (pins 0.6 ± 0.1 mm); pads 1 and 3 Ø1.8 mm, pads 14 and 16 Ø1.6 mm, pad 5 Ø1.4 mm; pin 5 (NC) treated as mains (netclass MAINS) | Keeps the +Vo pad 5 mm from the top-band mains pads, and low-voltage copper 5 mm from pin 5 |
 | U3, D4 | — | Moved up 1.0 mm (pads 0.59 mm from the edge line's centre) | Same |
 | RV1, F1, C10, R13 | — | Moved down 1.4, 1.0, 1.35 and 0.53 mm | Room for the 24 mm module body; C10 and R13 keep 2.5 mm from line copper |
-| C1 | 220 µF 16 V, Ø6.3 mm (Nippon Chemi-Con EKYA160ETD221MF11D, C2972622) | **100 µF 16 V, Ø5 mm** (Rubycon 16YXJ100M5X11, C108735, 5000 h at 105 °C) | Only 5.5 mm are left between PS1 and K1. The 220 µF was Hi-Link's recommendation; Mean Well asks for no output capacitor |
+| C1 | 220 µF 16 V, Ø6.3 mm (Nippon Chemi-Con EKYA160ETD221MF11D, C2972622) | **220 µF 10 V, Ø5 mm** (Rubycon 10YXJ220M5X11, C428687, 4000 h at 105 °C), pad 1 at (130.0, 127.99) | Only 5.5 mm are left between PS1 and K1, and it must stay 5 mm from PS1 pin 5. 10 V is twice the rail voltage; see the C1 check below |
 | Routing | — | L_F trunk at x = 113.2 mm; the N link from PS1 pin 3 to RV1 on B.Cu; N from its via to D4 at 0.3 mm width; +5V from PS1 pin 16 down to C1 | New pin positions |
+| C3, +5V | — | C3 at (138.0, 129.9), turned to 0°; +5V from PS1 pin 16 runs down at x = 127.9 mm to C1, then on B.Cu to the old trunk and through a via to U1; three GND vias removed and two added | Keeps the +5V copper 5 mm from PS1 pin 5 |
 | Silkscreen | `v3.2-230V` | `v3.2-230V-IRM` | — |
-| F1 | T1A 250 V | Unchanged | Mean Well names no external fuse; see the open points |
+| F1 | T1A 250 V | Unchanged | The IRM-03 has no internal fuse (its block diagram starts with the EMI filter), so the board's fuse is needed; see the fuse check below |
 
 Unchanged: the board outline, slots and mounting holes (the enclosure fits as for `eu-230v/`), all design rules, RV1 07D471K, the mains-sense resistors, K1, U4, J1 and the firmware.
 
@@ -47,7 +48,7 @@ As in [`eu-230v/README.md`](../eu-230v/README.md#components-at-230-v), with thes
 | Part | Check at 230 V (253 V worst case) | Source |
 |---|---|---|
 | PS1 IRM-03-5 | Input 85–305 VAC; I/P–O/P 4.2 kVAC; Class II; leakage < 0.25 mA at 277 VAC; inrush 20 A typical at 230 VAC (cold start); 600 mA against the ~0.5 A peak budget (K1 coil 80 mA, ESP-12F ~400 mA during RF calibration) | IRM-03 specification 2025-08-08 |
-| C1 16YXJ100M5X11 | 100 µF 16 V on the 5 V rail; 250 mA ripple at 100 kHz; 5000 h at 105 °C | [LCSC C108735](https://www.lcsc.com/product-detail/C108735.html) |
+| C1 10YXJ220M5X11 | 220 µF 10 V on the 5 V rail; ESR 400 mΩ and 250 mA ripple at 100 kHz; 4000 h at 105 °C, about 90 000 h (10 years) at 60 °C with the usual doubling every 10 °C | [LCSC C428687](https://www.lcsc.com/product-detail/C428687.html) |
 
 ## Insulation targets
 
@@ -69,9 +70,9 @@ Copper geometry exported with KiCad 10.0.9 (all zones refilled, outlines approxi
 | Pair | This version | `eu-230v/` | Where |
 |---|---|---|---|
 | Mains copper ↔ low-voltage pours | **5.50 mm** | 5.50 mm | F.Cu: U3 pin 1 ↔ GND pour. B.Cu: L_IN track ↔ GND pour |
-| Mains copper ↔ low-voltage tracks and pads | **5.07 mm** (F.Cu), 5.75 mm (B.Cu) | 5.54 mm | F.Cu: N track (via to D4) ↔ PS1 pin 16 (+5V). B.Cu: N via ↔ PS1 pin 16 |
+| Mains copper ↔ low-voltage tracks and pads | **5.07 mm** (both layers) | 5.54 mm | PS1 pin 5 ↔ C1 pin 2 (GND); next: F.Cu N track ↔ PS1 pin 16 (+5V) 5.07 mm, U1 pin 1 5.24 mm |
 | PS1 pin 14 (GND) ↔ mains | 6.50 mm | — | U3 pin 2 (N) |
-| PS1 pin 5 (NC) ↔ mains | 11.65 mm | — | L_IN track (B.Cu); other copper ≥ 1.00 mm (GND pour) |
+| PS1 pin 5 (NC, treated as mains) ↔ low voltage | 5.07 mm to pads and tracks, 5.50 mm to the GND pour | — | C1 pin 2, U1 pin 1, +5V track |
 | Line ↔ neutral | **2.54 mm** (J1 pads); 2.54 mm L_OUT ↔ SNUB (R13); 2.55 mm L_F (RV1) ↔ SNUB (R13) | 2.49 mm | KiCad's 2.5 mm rule passes |
 | PS1 pin 1 (L) ↔ pin 3 (N) | 3.28 mm | — | Module pins, 5.08 mm pitch |
 
@@ -95,14 +96,37 @@ kicad-cli pcb drc --severity-all --schematic-parity --refill-zones eu-230v-irm03
 kicadverify verify eu-230v-irm03 --gate fab
 ```
 
-Production files are regenerated with the commands of the root README, with `eu-230v-irm03/fabrication/gerbers/` as the output folder and `eu-230v-irm03/rele-esp12f-230v-irm03.kicad_pcb` as the board. BOM and CPL are those of `eu-230v/` with PS1 and C1 changed and F1, RV1, C10, R13, U3 and D4 moved; CPL rotations follow the root README's rule (KiCad rotation, except K1), so PS1 is at 90°.
+Production files are regenerated with the commands of the root README, with `eu-230v-irm03/fabrication/gerbers/` as the output folder and `eu-230v-irm03/rele-esp12f-230v-irm03.kicad_pcb` as the board. BOM and CPL are those of `eu-230v/` with PS1 and C1 changed and F1, RV1, C10, R13, U3, D4 and C3 moved; CPL rotations follow the root README's rule (KiCad rotation, except K1), so PS1 is at 90°.
+
+## Checks before an order
+
+### PS1 pin 5
+
+Mean Well's pin table says "others NC" and the 2025 drawing labels the pin NC, but nothing published says whether it is tied to anything inside the module. The layout now treats it as mains: its net is in the MAINS netclass, so the 5 mm and 5.5 mm rules hold around it (5.07 mm to C1 pin 2, 5.50 mm to the pour), whatever Mean Well answers. Mean Well's answer can only relax this.
+
+### Footprint
+
+KiCad's `Converter_ACDC_MeanWell_IRM-03-xx_THT`, compared with the text of the drawing in IRM-03-SPEC 2025-08-08: rows 17.78 mm apart and 3.11 mm from the long sides (24 = 3.11 + 17.78 + 3.11), pin 1 3.26 mm from the end, pins at 0 / 5.08 / 25.4 / 30.48 mm (37 − 2 × 3.26 = 30.48), 2.54 mm grid, pins 0.6 ± 0.1 mm. Drills are 1.0 mm, 0.3 mm over the largest pin (0.9 mm in the merged version left too little room for the plating tolerance). The LCSC listing calls the part DIP-5, which matches five pins. The EasyEDA footprint and JLCPCB's placement viewer could not be opened from here, so PS1's CPL rotation (90°, KiCad's rotation) is to be checked in JLCPCB's preview when the order is placed, as for every THT part.
+
+### Fuse
+
+The IRM-03 has no fuse of its own: its block diagram starts with the EMI filter, and neither the specification nor Mean Well's PCB-type installation manual names an external fuse. F1 (T1A time-lag, 250 V, 35 A breaking capacity) therefore protects the module. At 230 VAC the module draws a few tens of mA, so 1 A leaves wide margin. Mean Well gives the cold-start inrush (20 A typical at 230 VAC) but not its duration; for the fuse to open on it, the pulse would need about 14 ms at 20 A (5.77 A²s), far longer than the charging of a 3 W module's input capacitor. F1 stays T1A; the request to Mean Well asks whether the certificate's conditions of acceptability name a fuse.
+
+### C1
+
+Peak load on the 5 V rail: K1 coil 80 mA, ESP-12F up to about 400 mA during RF calibration (through the AMS1117), LEDs and U4 about 20 mA: about 0.5 A against the IRM-03-5's 600 mA. C1 covers the time it takes the module to answer a load step, which Mean Well does not specify. Assuming 200 µs and a 0.4 A step, 220 µF (176 µF at −20 %) sags 0.45 V plus 0.16 V across its 0.4 Ω ESR: about 4.4 V at worst, just enough for the AMS1117 (about 1.1 V dropout at 0.4 A) to hold 3.3 V. With 100 µF (80 µF at −20 %) the same step would sag 1.0 V before ESR, to about 3.8 V, so the value went back to 220 µF, at 10 V instead of 16 V to fit a 5 mm can. C2 (22 µF ceramic) sits on the same rail near K1. The 200 µs is an assumption, so the bench check below decides.
+
+### Bench check (first board, before a series)
+
+With 230 VAC applied through an isolation transformer and the enclosure open, and a scope probe on C1 (ground on C1 pin 2) and a second probe on the 3.3 V rail (C4):
+1. Power up from cold, let the ESP-12F join Wi-Fi (RF calibration), and switch K1 on and off 20 times from the web page.
+2. Pass: the 5 V rail never goes below 4.5 V and the 3.3 V rail never below 3.0 V; no ESP-12F reset in the serial log.
+3. If it fails: C1 is the first change (a lower-ESR 220 µF 10 V 5 × 11 mm part, such as the Rubycon 10ZLQ220MEFC5X11, LCSC C694058, 210 mΩ, at the cost of 3000 h life).
 
 ## Open points before an order
 
-- **PS1 pin 5.** Mean Well's pin table says "others NC"; the layout treats pin 5 as unconnected inside the module. It sits 25.4 mm from the AC pins and 11.65 mm from any mains copper; a design rule keeps other copper 1 mm away, and the GND pour (1.00 mm) and the +5V track (1.23 mm) are the nearest. If Mean Well ties it to the primary side, this layout is wrong. Ask Mean Well before ordering.
-- **Fuse.** Mean Well's specification names no external fuse. F1 stays a T1A time-lag; the module's 20 A typical inrush should stay well below F1's 5.77 A²s melting I²t, but the inrush duration is not given and nothing was measured. The TÜV certificate's conditions of use (fuse, enclosure, pollution degree) were not read.
-- **Certificate.** TÜV R 50442523 comes from Mean Well's own declaration; it was not checked in TÜV's database, and the certificate covers the module, not this board.
-- **PS1 footprint and placement.** KiCad's library footprint with larger drills, checked against the Mean Well drawing but never fabricated; the CPL rotation (90°) is to be confirmed in JLCPCB's viewer. Its courtyard ends 0.11 mm from the left board edge and 0.01 mm from the courtyards of C9 and C1, so the module body has no margin beyond its ±0.5 mm tolerance there.
-- **C1.** 100 µF instead of 220 µF on the 5 V rail; the ESP-12F and relay switching are to be checked on the bench.
+- **Mean Well's answer** on pin 5, the CB report to the current edition of IEC 62368-1 and any fuse condition. The layout does not depend on the answer.
+- **CPL rotation of PS1**, checked in JLCPCB's preview when ordering.
+- **Bench check of C1** on the first board.
 - **Cost.** About 2.2 USD more per board than the HLK-PM01, plus the extended-part fee at JLCPCB.
 - The open points of [`eu-230v/README.md`](../eu-230v/README.md#open-points-before-an-order) other than the HLK-PM01 still apply (resistor overload rating, CTR at low current, not built, no renders).
