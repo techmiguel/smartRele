@@ -1,8 +1,8 @@
 # Footprints outside the KiCad library defaults, approved for the 230 V variant with the Mean Well IRM-03-5.
 # U2 and J1: same footprints as the v3.1 board that JLCPCB fabricated and assembled.
 # RV1: same footprint as v3.1; the 07D471K (LCSC C28756) has the same 5 mm lead pitch (JLCPCB part page).
-# PS1: KiCad 10 library footprint for the IRM-03 with all drills 0.9 mm (pins 0.6 +/- 0.1 mm), pads 1 and 3 1.8 mm,
-#   pads 5, 14 and 16 1.6 mm. Pin positions checked against the drawing in Mean Well IRM-03-SPEC 2025-08-08
+# PS1: KiCad 10 library footprint for the IRM-03 with all drills 1.0 mm (pins 0.6 +/- 0.1 mm), pads 1 and 3 1.8 mm,
+#   pads 14 and 16 1.6 mm, pad 5 1.4 mm. Pin positions checked against the drawing in Mean Well IRM-03-SPEC 2025-08-08
 #   (2.54 mm grid, 5.08 / 25.4 / 30.48 mm along the module, 17.78 mm between the rows). Not fabricated yet.
 Converter_ACDC:Converter_ACDC_MeanWell_IRM-03-xx_THT
 RF_Module:ESP-12E

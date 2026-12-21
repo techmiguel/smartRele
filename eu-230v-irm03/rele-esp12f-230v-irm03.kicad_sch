@@ -7618,7 +7618,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100uF 16V"
+		(property "Value" "220uF 10V"
 			(at 45.974 165.862 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7672,7 +7672,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C108735"
+		(property "LCSC" "C428687"
 			(at 57.15 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -7683,7 +7683,7 @@
 				)
 			)
 		)
-		(property "MPN" "16YXJ100M5X11"
+		(property "MPN" "10YXJ220M5X11"
 			(at 57.15 162.56 0)
 			(hide yes)
 			(show_name no)

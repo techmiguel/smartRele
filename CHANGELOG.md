@@ -4,6 +4,12 @@ All notable hardware revisions are documented here, together with the engineerin
 
 ## [v3.2-230V-IRM] — 2026-12-21
 
+### Ready for fabrication (2026-12-21)
+- **PS1 pin 5 treated as mains.** Mean Well documents it only as NC; its net is now in the MAINS netclass, so low-voltage copper keeps 5 mm and the pours 5.5 mm from it (measured 5.07 mm to C1 pin 2, 5.50 mm to the pour). C1, C3 and the +5V route moved; the 1 mm keep-out rule is gone.
+- **C1 back to 220 µF**, now 10 V in a 5 × 11 mm can (Rubycon 10YXJ220M5X11, C428687, 4000 h at 105 °C): with an assumed 200 µs module response, a 0.4 A RF-calibration step leaves the 5 V rail at about 4.4 V, against about 3.8 V with 100 µF. Bench check described in the README.
+- **PS1 drills 1.0 mm** (were 0.9 mm) for the 0.6 ± 0.1 mm pins; pad 5 Ø1.4 mm. Footprint checked against the dimensions in Mean Well's drawing.
+- **Certificate and fuse:** TÜV Rheinland R 50442523 (IRM-03-XY, EN 62368-1:2014+A11) found valid on Certipedia. The module has no internal fuse, so F1 T1A stays as its protection. ERC and DRC 0 errors, kicad-verify `fab` gate passes. Open: Mean Well's answer on pin 5, the CB report to the current edition and any fuse condition; PS1 CPL rotation in JLCPCB's preview; the C1 bench check.
+
 Separate version of the 230 VAC variant in [`eu-230v-irm03/`](eu-230v-irm03/) with a certified supply; [`eu-230v/`](eu-230v/) keeps the HLK-PM01 and is unchanged. Design only: not ordered, not tested, not certified. Sources, measured distances and open points are in [`eu-230v-irm03/README.md`](eu-230v-irm03/README.md).
 
 - **PS1 Mean Well IRM-03-5** (LCSC C6969425) instead of the HLK-PM01: same 5 V / 600 mA, TÜV-certified to EN 62368-1 (certificate R 50442523 per Mean Well's declaration), 4.2 kVAC input–output, no external parts required. 37 × 24 mm instead of 34 × 20 mm, turned 90° with its outputs at the top right; drills 0.9 mm; pin 5 (NC) unconnected with a 1 mm keep-out rule.
