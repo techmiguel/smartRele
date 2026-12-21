@@ -1,0 +1,80 @@
+name: Firmware release
+
+# Push a tag fw-v<version> (for example fw-v1.6.3) on the commit to release. The tag must match FW_VERSION in
+# firmware/platformio.ini and CHANGELOG.md must have a "## [firmware <version>]" section; otherwise nothing is
+# published. Hardware releases keep their own v3.x tags and are not touched by this workflow.
+
+on:
+  push:
+    tags: ["fw-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firmware-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Tag, FW_VERSION and changelog agree
+        id: info
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          version=$(python scripts/firmware_release_info.py check "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python scripts/firmware_release_info.py notes "$version" > release-notes.md
+          {
+            echo
+            echo "---"
+            echo
+            echo "**Install:** from *Ajustes → Actualizar firmware* (\`/update\`), with ArduinoOTA, or through header J3 with the mains disconnected. See [firmware/README.md]($REPO_URL/blob/$TAG/firmware/README.md)."
+            echo "Board: ESP-12F (rele-esp12f v3.1 and v3.2). SHA-256 of the binary in \`smartrele-$version-esp12f.bin.sha256\`."
+          } >> release-notes.md
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Tests of the shared libraries (PC)
+        working-directory: firmware
+        run: pio test -e native
+
+      - name: Build firmware
+        working-directory: firmware
+        run: pio run -e esp12f
+
+      - name: Name the binary
+        env:
+          VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          bin="smartrele-$VERSION-esp12f.bin"
+          cp firmware/.pio/build/esp12f/firmware.bin "$bin"
+          sha256sum "$bin" > "$bin.sha256"
+          ls -l "$bin" "$bin.sha256"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            "smartrele-$VERSION-esp12f.bin" "smartrele-$VERSION-esp12f.bin.sha256" \
+            --verify-tag \
+            --title "SmartRele firmware $VERSION" \
+            --notes-file release-notes.md
