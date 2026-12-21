@@ -43,7 +43,7 @@ A 2-layer, **66.5 × 63.5 mm** board that switches a mains load of up to **10 A*
 ## Features
 - **ESP-12F** with its PCB antenna overhanging a cut-out in the top-right corner: no copper and no FR-4 below it, as the Espressif hardware design guidelines recommend.
 - **Omron G5RL-1A-E-HR relay** (SPST-NO, 16 A / 250 VAC) with 8 mm coil-to-contact separation (reinforced insulation per the manufacturer).
-- **Strict mains / low-voltage zoning** enforced by custom design rules: 4 mm between mains and low voltage, 2 mm between mains nets. Measured minimum clearance: 4.50 mm (pours), 6.55 mm (tracks and pads).
+- **Strict mains / low-voltage zoning** enforced by custom design rules: 4 mm between mains and low voltage, 2 mm between mains nets. Measured minimum clearance: 4.50 mm (pours), 5.77 mm (tracks and pads).
 - **Duplicated power path** on both sides (2 × 2.5 mm, 35 µm), sized for 10 A with a ~12 °C temperature rise (IPC-2221).
 - **Input protection**: T1A time-lag fuse (protects the supply) and 07D221K varistor.
 - **Robust start-up**: RC delay on EN and RST, 10 µF + 100 nF decoupling next to the module, and the relay held open during reset.
@@ -232,7 +232,7 @@ The [`enclosure/`](enclosure/) folder contains a two-part enclosure (base and sc
 
 ## Design verification
 
-Results with `kicad-cli` 10.0.5, with all zones refilled:
+Results with `kicad-cli` 10.0.5, with all zones refilled (the same with 10.0.9, 2026-12-21):
 
 | Check | Errors | Warnings | Warning details |
 |---|:-:|:-:|---|
@@ -241,7 +241,7 @@ Results with `kicad-cli` 10.0.5, with all zones refilled:
 | ERC | **0** | 7 | Embedded symbols that differ from the KiCad 10 library (pinout checked against the datasheets) |
 | Unconnected pads | **0** | — | |
 
-None of the warnings affects manufacturing. The [kicad-verify](https://github.com/techmiguel/kicad-verify) gate (`verification/pcb/`) also checks the pinout of U1, U2, Q1, PS1, K1 and D1 against their datasheets, the mounting holes against the enclosure, and the consistency of the Gerbers, drill files, BOM and CPL with the board. Measured clearances: mains copper ↔ low-voltage pours ≥ 4.50 mm and ↔ low-voltage tracks and pads ≥ 6.55 mm, on both sides; between mains nets ≥ 2.13 mm; L_IN ↔ L_OUT creepage ≥ 3.02 mm; mains copper ↔ board edge and slots ≥ 2.04 mm.
+None of the warnings affects manufacturing. The [kicad-verify](https://github.com/techmiguel/kicad-verify) gate (`verification/pcb/`) also checks the pinout of U1, U2, Q1, PS1, K1 and D1 against their datasheets, the mounting holes against the enclosure, and the consistency of the Gerbers, drill files, BOM and CPL with the board. Measured clearances (KiCad DRC with each limit raised, 10.0.9): mains copper ↔ low-voltage pours ≥ 4.50 mm on both sides; ↔ low-voltage tracks and pads ≥ 5.77 mm (U4 primary copper ↔ U4 pin 10; 5.97 mm outside the U4 primary zones); between mains nets ≥ 2.13 mm; L_IN ↔ L_OUT creepage ≥ 3.02 mm; mains copper ↔ board edge and slots ≥ 0.50 mm (U4 primary copper at the bottom edge, the 0.5 mm rule). With kicad-verify 0.8.0 the gate also checks that every footprint outside the KiCad library defaults is approved (`verification/pcb/approved_footprints.txt`) and that no silkscreen covers a pad (U2's footprint outline is accepted, as on the v3.1 board).
 
 ## Safety
 
@@ -249,7 +249,7 @@ None of the warnings affects manufacturing. The [kicad-verify](https://github.co
 - **The load current does not flow through F1**, which only protects the supply. Install a circuit breaker or fuse of **≤ 10 A** upstream, dedicated to this output. For a compressor it must ride through the 35-55 A start: a C-curve breaker (a B curve can trip at 30-50 A) or a North American thermal-magnetic breaker. The same breaker also backs up F1, whose breaking capacity is 35 A, if the supply branch fails short. An on-board fuse would not have enough breaking capacity for a mains short circuit.
 - **Never connect J3 while the board is connected to mains.**
 - **Protective earth does not pass through the board or the enclosure.** If the appliance has an earth conductor (a refrigerator is class I), join it straight from the supply to the appliance, outside the enclosure (for example with a lever connector in the junction box).
-- Mount the board in an **insulating enclosure**: mains copper is 2 mm from the board edge.
+- Mount the board in an **insulating enclosure**: mains copper comes within 0.5 mm of the board edge (U4 primary copper at the bottom edge).
 - Use only **MH1 and MH2** (low-voltage zone) for metal hardware: M2 screws with a head or washer of Ø ≤ 5 mm.
 - The printed enclosure provides mechanical and contact protection, but it is **not certified**. For a permanent installation, print it in a flame-retardant material or place it inside an approved electrical junction box.
 

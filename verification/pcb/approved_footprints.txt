@@ -1,0 +1,6 @@
+# Footprints outside the KiCad library defaults (kicad-verify 0.8.0, PCB-FOOT-001).
+# All four are the footprints of the v3.1 board that JLCPCB fabricated and assembled.
+Converter_ACDC:Converter_ACDC_Hi-Link_HLK-PMxx
+RF_Module:ESP-12E
+TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal
+Varistor:RV_Disc_D7mm_W3.4mm_P5mm

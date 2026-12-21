@@ -17,6 +17,10 @@ All notable hardware revisions are documented here, together with the engineerin
 
 Changes needed to drive a refrigerator compressor, on top of the v3.1 board as manufactured. The clearance rules are unchanged; the board grows 5 mm to hold the load snubber, and the enclosure grows with it.
 
+### Documentation fix (2026-12-21)
+- Measured clearances corrected in the README and in the datasheet generator (KiCad 10.0.9 DRC with each limit raised): mains copper comes within 5.77 mm of low-voltage pads (U4 primary copper to U4 pin 10), not 6.55 mm, and within 0.50 mm of the board edge (U4 primary copper at the bottom edge), not 2.04 mm. Both date from the single-sided relayout; no copper changed. `docs/rele-esp12f_datasheet_user_guide.pdf` still shows the old values until it is regenerated.
+- kicad-verify 0.8.0: `verification/pcb/approved_footprints.txt` lists the four footprints outside the KiCad library defaults (all from the fabricated v3.1 board), and U2's footprint outline over its pads is accepted. The `fab` gate passes again.
+
 ### Single-sided assembly (2026-12-12)
 - **All parts on the top side.** The 11 bottom-side SMD parts (U3, D4, R10, R11, R12, C11, U4, C12, R14, R15, C13) move to the top, so JLCPCB assembles one side only: at the published Standard PCBA rates that saves the second-side setup and stencil (about 34 USD per order), and the order may now qualify for Economic PCBA (not confirmed: JLCPCB's comparison page is offline). The bare-board price does not change (still under 100 × 100 mm).
 - **Board 66.5 × 63.5 mm** (was 54 mm): a 7 mm band along the top edge, above PS1 and the ESP-12F, holds the mains sensor (U3 straddles the mains / low-voltage boundary) and the ADC divider R14/R15/C13 next to the TOUT pin; GPIO14 and TOUT now reach their parts on F.Cu in a few millimetres. The bottom edge moved 2.5 mm down so that U4 fits under K1 on the top side; J1, its slots and the L_LINE copper moved with it.
