@@ -4,6 +4,10 @@ All notable hardware revisions are documented here, together with the engineerin
 
 ## [v3.2-230V] — 2026-12-21
 
+### CE marking checklist (2026-12-21)
+- [`eu-230v/COMPLIANCE.md`](eu-230v/COMPLIANCE.md): applicable EU legislation (RED with its cybersecurity requirements, RoHS, WEEE, GPSR, Cyber Resilience Act dates), conformity assessment route, candidate harmonised standards, laboratory tests, technical documentation, declaration and markings, each with its source. Not certified and not legal advice.
+- Conflicts found: the HLK-PM01 has no certificate under a current standard and two different isolation figures (2500 VAC in its datasheet copy, 3 kV in the LCSC listing); in setup mode the firmware accepts ESP-NOW commands, and on reading the code also ESP-NOW firmware updates, without an admin password, which affects EN 18031-1; the printed enclosure is not flame-retardant and still engraves 110 VAC; no RED evidence for the ESP-12F module. No design or firmware change in this entry.
+
 230 VAC 50 Hz variant of v3.2 in its own KiCad project, [`eu-230v/`](eu-230v/); the 110–120 VAC board is unchanged. Design only: not ordered, not tested, not certified. Sources, measured distances and open points are in [`eu-230v/README.md`](eu-230v/README.md).
 
 - **RV1 07D471K** (300 VAC continuous, LCSC C28756) instead of the 07D221K; same 7 mm disc and 5 mm pitch.

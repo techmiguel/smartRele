@@ -93,5 +93,6 @@ Production files are regenerated with the commands of the root README, with `eu-
 - **Input fuse.** The HLK-PM01 datasheet copy cited above recommends a 0.5 A fuse; the board uses the T1A that the 120 V design notes attribute to Hi-Link. Check against Hi-Link's current datasheet.
 - **Resistor overload rating.** The surge share per resistor (258 V on a 775 V clamp) assumes the usual 400 V overload rating of a 200 V 2512 part; the LCSC page does not show it.
 - **CTR at low current.** U3 runs at 1.5–1.8 mA RMS; the EL817 datasheet only characterises CTR at 5 mA.
-- **Not built.** Bring-up, the compressor test and the thermal test of the root README apply unchanged; the marking and standards list for CE is a separate task.
+- **Not built.** Bring-up, the compressor test and the thermal test of the root README apply unchanged.
+- **Not certified.** What CE marking would involve (directives, candidate standards, tests, documentation) and where this design falls short is in [`COMPLIANCE.md`](COMPLIANCE.md).
 - **No renders** in this folder: the KiCad image used for the checks lacks the library 3D models.
