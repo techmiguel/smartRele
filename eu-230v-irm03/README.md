@@ -83,7 +83,7 @@ The other rows of the `eu-230v/` table (relay contacts, U3 across its body, U4, 
 
 ### Enclosure
 
-The board outline and mounting holes are those of `eu-230v/`, so the same enclosure is used, but the 37 × 24 mm module is larger than the HLK-PM01. Checked in plan view against the module body (37 × 24 × 15 mm, from Mean Well's drawing) and the courtyards of every part: the lid's top-band hold-down post was 0.43 mm from the module body and now sits between C11 and the ESP-12F, 3.8 mm from it (see [`enclosure/README.md`](../enclosure/README.md)). The other three posts and the light pipes are unchanged and clear of the module. The lid stop above PS1 leaves 0.6 mm over a 15 mm module, as for the HLK-PM01. The script's STEP fit check was not repeated: the KiCad image used here has no library 3D models and FreeCAD was not available.
+The board outline and mounting holes are those of `eu-230v/`, so the same enclosure is used, but the 37 × 24 mm module is larger than the HLK-PM01. Checked in plan view against the module body (37 × 24 × 15 mm, from Mean Well's drawing) and the courtyards of every part: the lid's top-band hold-down post was 0.43 mm from the module body and now sits between C11 and the ESP-12F, 3.8 mm from it (see [`enclosure/README.md`](../enclosure/README.md)). The module also stands 0.41 mm from the left PCB edge with its top at 23.7 mm, 0.2 mm above the lower edge of the lid skirt; the left skirt is now cut along the module. With both changes the lid and the base have zero interference volume with this board's STEP (KiCad 10.0.9 with the library models, FreeCAD 1.0.2), as with the 120 V and `eu-230v/` boards; the lid stop above PS1 leaves 0.51 mm over the module.
 
 ### Edge path between the two sides
 

@@ -328,6 +328,11 @@ def make_lid():
     skirt = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, Z_LID - 2.5, Z_LID + 0.1).cut(
         box(cx0 + FIT + 1.2, cx1 - FIT - 1.2, cy0 + FIT + 1.2, cy1 - FIT - 1.2, Z_LID - 3, Z_LID + 1))
     skirt = skirt.cut(fuse([cyl(x, y, BOSS_R + 0.3, Z_LID - 3, Z_LID + 1) for x, y in BOSSES]))
+    # The Mean Well IRM-03-5 of eu-230v-irm03/ (37 x 24 x 15 mm) sits 0.41 mm from the left PCB edge
+    # with its top at Z 23.7, above the skirt's lower edge (Z 23.5): the left skirt is cut along the
+    # module's 24 mm side (Y 31.61-55.61 in this frame) plus 1 mm each way. The other three sides
+    # still centre the lid.
+    skirt = skirt.cut(box(cx0 - 1, cx0 + FIT + 1.2 + 0.5, 30.6, 56.6, Z_LID - 3, Z_LID + 1))
     adds.append(skirt)
     # PCB hold-down posts (0.2 mm above the top face), in component-free areas
     inner = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, 0, Z_LID + 0.1)
