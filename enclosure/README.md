@@ -15,9 +15,12 @@ Two-part enclosure: base and screwed lid. Designed in FreeCAD from the real 3D m
 | File | Contents |
 |---|---|
 | `stl/enclosure_base.stl` | Base, already oriented for printing (floor on the bed). |
-| `stl/enclosure_lid.stl` | Lid, already flipped (top face on the bed). |
+| `stl/enclosure_lid.stl` | Lid, already flipped (top face on the bed). The same lid for both versions. |
+| `stl/enclosure_base_230v.stl` | Base for the 230 VAC boards ([`eu-230v/`](../eu-230v/), [`eu-230v-irm03/`](../eu-230v-irm03/)): the same base with the front label "220-240 VAC / MAX 10 A". |
 | `enclosure_rele-esp12f.FCStd` | FreeCAD document with the parts in assembly position and the reference PCB. |
 | `enclosure_rele-esp12f_assembly.step` | Base and lid in assembly position, without the PCB. |
+| `enclosure_rele-esp12f_230v.FCStd`, `enclosure_rele-esp12f_230v_assembly.step` | The same for the 230 VAC version, with the `eu-230v-irm03/` board as the reference PCB. |
+| `rele-esp12f-230v-irm03_pcb.step` | Assembled `eu-230v-irm03/` board exported from KiCad, the reference PCB of the 230 VAC version. |
 | `rele-esp12f_pcb.step` | Assembled PCB exported from KiCad. Used to check the fit. |
 | `generate_enclosure.py` | Parametric script that generates all of the above. |
 | `img/` | Renders: closed, open with PCB, front, top, bottom and lid inside. |
@@ -28,6 +31,13 @@ kicad-cli pcb export step --subst-models --force --user-origin 100x156.5mm -o en
 ```
 ```bash
 freecadcmd enclosure/generate_enclosure.py
+```
+For the 230 VAC version, export its board and set `ENCLOSURE_MAINS=230` (in PowerShell: `$env:ENCLOSURE_MAINS="230"` before the command, and `Remove-Item Env:ENCLOSURE_MAINS` afterwards):
+```bash
+kicad-cli pcb export step --subst-models --force --user-origin 100x156.5mm -o enclosure/rele-esp12f-230v-irm03_pcb.step eu-230v-irm03/rele-esp12f-230v-irm03.kicad_pcb
+```
+```bash
+ENCLOSURE_MAINS=230 freecadcmd enclosure/generate_enclosure.py
 ```
 It can also be run from the FreeCAD Python console (with the repository root as the working directory): `exec(open(r"enclosure/generate_enclosure.py", encoding="utf-8").read())`.
 
@@ -55,7 +65,7 @@ It can also be run from the FreeCAD Python console (with the repository root as 
 
 ## Labels (engraved 0.5–0.6 mm deep)
 - Lid: only RELAY and WiFi, next to their LEDs.
-- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, "110 VAC  MAX 10 A".
+- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, "110 VAC  MAX 10 A" on the 110–120 VAC version, and "220-240 VAC" over "MAX 10 A" on the 230 VAC version. 10 A is the load limit of the board's copper on both (relay 16 A and J1 18 A at 250 VAC).
 - Bottom: "Smart Rele" (product name), readable when the enclosure is turned over sideways.
 
 Every label is sized for a 0.4 mm nozzle, and the script refuses to build if any of them breaks these rules:

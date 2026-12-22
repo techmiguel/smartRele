@@ -30,6 +30,11 @@ except NameError:   # exec() from the FreeCAD console: repository root as workin
 # script gives the same labels on any computer.
 FONT_DIR = os.path.join(OUT, "fonts") + os.sep
 FONT = "DejaVuSans-Bold.ttf"
+# Mains version, from the environment: ENCLOSURE_MAINS=230 builds the enclosure for the 230 VAC
+# boards (eu-230v/, eu-230v-irm03/), with its own rating label and "_230v" in the output file
+# names; anything else builds the 110-120 VAC one. The two differ only in the front label.
+MAINS = "230" if os.environ.get("ENCLOSURE_MAINS", "").strip() == "230" else "110"
+SUFFIX = "_230v" if MAINS == "230" else ""
 # Engraved-text printability for a 0.4 mm nozzle (checked on every label, see check_text):
 LETTER_GAP = 0.85   # material between adjacent letters: two extrusion lines
 MIN_GAP = 0.45      # material inside a glyph (counters, apertures, i dot): one line
@@ -261,7 +266,12 @@ def make_base():
     cuts.append(box(J1_X[1] - 0.3, J1_X[1] + 0.3, oy0 - 0.2, oy0 + 0.5, 15.4, 19.8))
     # rating, centered on the flat face between the L entry and the corner boss.
     # Rating in capitals: the bowl of a lowercase "a" is too thin at any size that fits.
-    cuts.append(text_front("110 VAC  MAX 10 A", 3.2, 41.2, 22.0, oy0))
+    # 10 A is the load limit of the copper (relay 16 A and J1 18 A at 250 VAC) on both versions.
+    if MAINS == "230":
+        cuts.append(text_front("220-240 VAC", 3.2, 41.2, 22.0, oy0))
+        cuts.append(text_front("MAX 10 A", 3.2, 41.2, 17.6, oy0))
+    else:
+        cuts.append(text_front("110 VAC  MAX 10 A", 3.2, 41.2, 22.0, oy0))
     # bottom label
     s, bb = text_solid("Smart Rele", 7, 0.8, min_stroke=0.55)   # printed on the bed
     s.rotate(V(0, 0, 0), V(0, 1, 0), 180)        # readable when looking at the bottom face
@@ -346,7 +356,8 @@ def print_pose(shape, flip):
 
 def export(objs, pcb_step=None):
     import Mesh, MeshPart
-    poses = {"Base": False, "Lid": True}
+    # The lid is the same for both versions: the 230 VAC build writes only its own base.
+    poses = {"Base": False} if MAINS == "230" else {"Base": False, "Lid": True}
     stl_dir = os.path.join(OUT, "stl")
     os.makedirs(stl_dir, exist_ok=True)
     for k, flip in poses.items():
@@ -361,9 +372,9 @@ def export(objs, pcb_step=None):
         else:
             raise RuntimeError("invalid mesh: " + k)
         print(k, "STL with %.2f mm deflection, %d facets" % (ld, m.CountFacets))
-        m.write(os.path.join(stl_dir, "enclosure_%s.stl" % k.lower()))
-    Part.Compound([objs[k].Shape for k in poses]).exportStep(
-        os.path.join(OUT, "enclosure_rele-esp12f_assembly.step"))
+        m.write(os.path.join(stl_dir, "enclosure_%s%s.stl" % (k.lower(), SUFFIX)))
+    Part.Compound([objs[k].Shape for k in ("Base", "Lid")]).exportStep(
+        os.path.join(OUT, "enclosure_rele-esp12f%s_assembly.step" % SUFFIX))
 
 
 # ---------------------------------------------------------------- document
@@ -380,13 +391,13 @@ def build():
         o.Shape = s
         objs[k] = o
     # assembled PCB as a fit reference (not exported)
-    pcb_step = os.path.join(OUT, "rele-esp12f_pcb.step")
+    pcb_step = os.path.join(OUT, "rele-esp12f-230v-irm03_pcb.step" if MAINS == "230" else "rele-esp12f_pcb.step")
     if os.path.exists(pcb_step):
         pcb = Part.read(pcb_step)
         pcb.translate(V(0, 0, Z_PCB))
         doc.addObject("Part::Feature", "PCB_reference").Shape = pcb
     doc.recompute()
-    doc.saveAs(os.path.join(OUT, "enclosure_rele-esp12f.FCStd"))
+    doc.saveAs(os.path.join(OUT, "enclosure_rele-esp12f%s.FCStd" % SUFFIX))
     return doc, objs
 
 
