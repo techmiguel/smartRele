@@ -38,6 +38,7 @@ Also considered: the Mornsun LD03-23B05R2 (4 kVAC, but it needs a 1 A fuse, a 12
 | C3, +5V | — | C3 at (138.0, 129.9), turned to 0°; +5V from PS1 pin 16 runs down at x = 127.9 mm to C1, then on B.Cu to the old trunk and through a via to U1; three GND vias removed and two added | Keeps the +5V copper 5 mm from PS1 pin 5 |
 | Silkscreen | `v3.2-230V` | `v3.2-230V-IRM` | — |
 | F1 | T1A 250 V | Unchanged | The IRM-03 has no internal fuse (its block diagram starts with the EMI filter), so the board's fuse is needed; see the fuse check below |
+| B.Cu GND pour | Reaches 1.2 mm from the top edge, under U3 pins 1–2 and next to D4 | **Starts at y = 98.6 mm between x = 128 and 137 mm** (5.6 mm from the top edge) | The surface path from U3 pin 1 (0.57 mm from the edge) around the board edge to the bottom-side pour was 3.34 mm, under the 5 mm reinforced creepage; see the edge path below |
 
 Unchanged: the board outline, slots and mounting holes (the enclosure fits as for `eu-230v/`), all design rules, RV1 07D471K, the mains-sense resistors, K1, U4, J1 and the firmware.
 
@@ -73,14 +74,20 @@ Copper geometry exported with KiCad 10.0.9 (all zones refilled, outlines approxi
 | Mains copper ↔ low-voltage tracks and pads | **5.07 mm** (both layers) | 5.54 mm | PS1 pin 5 ↔ C1 pin 2 (GND); next: F.Cu N track ↔ PS1 pin 16 (+5V) 5.07 mm, U1 pin 1 5.24 mm |
 | PS1 pin 14 (GND) ↔ mains | 6.50 mm | — | U3 pin 2 (N) |
 | PS1 pin 5 (NC, treated as mains) ↔ low voltage | 5.07 mm to pads and tracks, 5.50 mm to the GND pour | — | C1 pin 2, U1 pin 1, +5V track |
+| Mains copper ↔ low-voltage copper on the other side, around the board edge | **7.24 mm** (was 3.34 mm) | 4.34 mm | Bottom edge: L_LINE copper ↔ B.Cu GND pour. Top band: 7.74 mm, U3 pin 1 ↔ B.Cu GND pour (was 3.34 mm; D4 3.98 mm) |
+| Mains copper on one side over low-voltage copper on the other | **none** (was 6.1 mm²) | under U3 pins 1–2 | Only the 1.5 mm laminate separated them |
 | Line ↔ neutral | **2.54 mm** (J1 pads); 2.54 mm L_OUT ↔ SNUB (R13); 2.55 mm L_F (RV1) ↔ SNUB (R13) | 2.49 mm | KiCad's 2.5 mm rule passes |
 | PS1 pin 1 (L) ↔ pin 3 (N) | 3.28 mm | — | Module pins, 5.08 mm pitch |
 
 The other rows of the `eu-230v/` table (relay contacts, U3 across its body, U4, board edge) are unchanged; DRC checks them with the same rules.
 
+### Edge path between the two sides
+
+KiCad's DRC and kicad-verify measure clearance and creepage within one copper layer, so they do not see a surface path that starts at top-side mains copper, runs over the board edge (1.6 mm) and ends at bottom-side low-voltage copper. On this board the top band puts mains parts close to the edge: U3 pin 1 (OPTO_A) is 0.57 mm and D4 1.04 mm from it. Until this revision the B.Cu GND pour started 1.2 mm from the same edge, so the path was 0.57 + 1.6 + 1.17 = **3.34 mm**, under the 5.0 mm reinforced creepage that the rest of the layout keeps. The pour now starts 5.6 mm from the edge over the top band, which gives 7.74 mm there; the shortest such path on the board is now 7.24 mm, at the bottom edge next to U4. Measured with Shapely on the copper exported from KiCad 10.0.9, along every outer edge and slot. [`eu-230v/`](../eu-230v/) has the same geometry (4.34 mm, with U3 1 mm lower) and is not changed here.
+
 ## Verification
 
-KiCad 10.0.9 (`kicad/kicad:10.0` image) and kicad-verify 0.8.0:
+KiCad 10.0.9 (`kicad/kicad:10.0` image) and kicad-verify 0.9.0:
 
 | Check | Errors | Warnings | Notes |
 |---|:-:|:-:|---|
@@ -88,7 +95,7 @@ KiCad 10.0.9 (`kicad/kicad:10.0` image) and kicad-verify 0.8.0:
 | DRC with schematic parity | **0** | 33 | 22 footprints modified from the library, 11 silkscreen items clipped by the edge or the slots (two more than `eu-230v/`: C10 now reaches the slot by J1) |
 | Schematic ↔ PCB parity | **0** | 0 | |
 | Unconnected pads | **0** | — | |
-| kicad-verify `fab` gate | **PASS** | — | 34 requirements verified, 0 failed; both isolation barriers met on both layers |
+| kicad-verify `fab` gate | **PASS** | — | 36 requirements verified; both isolation barriers met within each layer (the edge path between the two sides is measured separately, above). PCB-GNDREF-001, new in 0.9.0, reports the mains nets as lacking a ground return: they are not signal nets, and the gate still passes |
 
 ```bash
 kicad-cli sch erc --severity-all eu-230v-irm03/rele-esp12f-230v-irm03.kicad_sch

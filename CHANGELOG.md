@@ -4,6 +4,9 @@ All notable hardware revisions are documented here, together with the engineerin
 
 ## [v3.2-230V-IRM] — 2026-12-21
 
+### Edge creepage between the two sides (2026-12-22)
+- **B.Cu GND pour pulled back from the top edge** over the top band (starts at y = 98.6 mm between x = 128 and 137 mm). U3 pin 1 sits 0.57 mm from the edge, and the surface path from it around the board edge to the bottom-side pour was 3.34 mm, under the 5 mm reinforced creepage; it is now 7.74 mm, and 7.24 mm is the shortest such path on the board (bottom edge). No mains copper overlaps low-voltage copper on the other side any more. DRC measures within one layer and could not see this path. Only the B.Cu zone outline, its fill and the B.Cu Gerber change; BOM and CPL are unchanged. ERC and DRC 0 errors, kicad-verify 0.9.0 `fab` gate passes. [`eu-230v/`](eu-230v/) has the same path (4.34 mm), listed as an open point there.
+
 ### Ready for fabrication (2026-12-21)
 - **PS1 pin 5 treated as mains.** Mean Well documents it only as NC; its net is now in the MAINS netclass, so low-voltage copper keeps 5 mm and the pours 5.5 mm from it (measured 5.07 mm to C1 pin 2, 5.50 mm to the pour). C1, C3 and the +5V route moved; the 1 mm keep-out rule is gone.
 - **C1 back to 220 µF**, now 10 V in a 5 × 11 mm can (Rubycon 10YXJ220M5X11, C428687, 4000 h at 105 °C): with an assumed 200 µs module response, a 0.4 A RF-calibration step leaves the 5 V rail at about 4.4 V, against about 3.8 V with 100 µF. Bench check described in the README.
