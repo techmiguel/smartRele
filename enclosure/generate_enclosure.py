@@ -331,7 +331,10 @@ def make_lid():
     adds.append(skirt)
     # PCB hold-down posts (0.2 mm above the top face), in component-free areas
     inner = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, 0, Z_LID + 0.1)
-    for x, y, d in [(1.2, 24.5, 3.0), (39.0, 56.3, 2.6), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
+    # The top-band post sits between C11 and the ESP-12F (was at (39.0, 56.3), 2.6 mm, 0.43 mm from
+    # the body of the Mean Well IRM-03-5 of eu-230v-irm03/): 3.8 mm from that body, and at least
+    # 0.21 mm from every courtyard of the 120 V, eu-230v and eu-230v-irm03 boards.
+    for x, y, d in [(1.2, 24.5, 3.0), (42.1, 57.4, 2.4), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
         post = cyl(x, y, d / 2, Z_TOP + 0.2, Z_LID + 0.1).fuse(
             cone(x, y, d / 2, d / 2 + 1.5, Z_LID - 1.5, Z_LID + 0.1))           # reinforced root
         adds.append(post.common(inner))
