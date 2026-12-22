@@ -55,7 +55,7 @@ It can also be run from the FreeCAD Python console (with the repository root as 
 
 ## Labels (engraved 0.5–0.6 mm deep)
 - Lid: only RELAY and WiFi, next to their LEDs.
-- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, on two lines, "110 VAC  MAX 10 A" and "@techmigue".
+- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, "110 VAC  MAX 10 A".
 - Bottom: "Smart Rele" (product name), readable when the enclosure is turned over sideways.
 
 Every label is sized for a 0.4 mm nozzle, and the script refuses to build if any of them breaks these rules:
@@ -66,7 +66,7 @@ Every label is sized for a 0.4 mm nozzle, and the script refuses to build if any
 | Material inside a letter (counters, the gap of the "e", the dot of the "i") | 0.45 mm | One extrusion line; anything thinner is skipped by the slicer and the letter fills in. |
 | Engraved stroke width | 0.45 mm (walls), 0.55 mm (faces printed on the bed) | Elephant's foot narrows the first layers. |
 
-The font is Verdana Bold, designed for small sizes. None of the fonts tested (Verdana, Tahoma, Arial, Segoe UI, Consolas, DejaVu) has a printable "@" at this size, so the "@" is drawn from primitives (0.65 mm strokes, ≥ 0.6 mm gaps). The rating is in capitals because the bowl of a lowercase "a" is thinner than 0.45 mm at any size that fits.
+The font is DejaVu Sans Bold, kept in [`fonts/`](fonts/) with its licence ([`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt)) so that the script builds the same labels on any computer. The rating is in capitals because the bowl of a lowercase "a" is thinner than 0.45 mm at any size that fits.
 
 ## Printing
 - **Material: PETG or ASA/ABS.** Not PLA: inside the enclosure, PS1 and the relay coil (~0.5 W) produce heat, and PLA deforms from about 55 °C.

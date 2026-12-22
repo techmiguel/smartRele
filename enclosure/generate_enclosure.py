@@ -26,9 +26,10 @@ try:
     OUT = os.path.dirname(os.path.abspath(__file__))
 except NameError:   # exec() from the FreeCAD console: repository root as working directory
     OUT = os.path.join(os.getcwd(), "enclosure")
-FONT_DIR = "C:/Windows/Fonts/"
-# Verdana Bold: designed for small sizes (wide sidebearings, open apertures).
-FONT = "verdanab.ttf"
+# DejaVu Sans Bold, kept in enclosure/fonts/ with its licence (free to redistribute), so that the
+# script gives the same labels on any computer.
+FONT_DIR = os.path.join(OUT, "fonts") + os.sep
+FONT = "DejaVuSans-Bold.ttf"
 # Engraved-text printability for a 0.4 mm nozzle (checked on every label, see check_text):
 LETTER_GAP = 0.85   # material between adjacent letters: two extrusion lines
 MIN_GAP = 0.45      # material inside a glyph (counters, apertures, i dot): one line
@@ -99,40 +100,6 @@ def outline(z0, z1, fillet=1.0):
     return fuse([b] + [cyl(x, y, BOSS_R, z0, z1) for x, y in BOSSES])
 
 
-def at_sign(cx, cy):
-    """Printable "@" (~5.6 mm): no system font has one at this size, the arms of the
-    spiral end up < 0.3 mm apart. 0.65 mm strokes, >= 0.6 mm of material between them."""
-    t, ra = 0.65, 1.2                    # stroke, bowl outer radius
-    ri = (ra ** 2 + (ra + 0.6) ** 2) ** 0.5   # outer ring inner radius: 0.6 mm to the stem ends
-
-    def disc(x, y, r):
-        return Part.Face(Part.Wire(Part.makeCircle(r, V(x, y, 0))))
-
-    def ring(x, y, r0, r1):
-        return disc(x, y, r1).cut(disc(x, y, r0))
-
-    def wedge(a0, a1):                   # angular sector a0 -> a1 (degrees, CCW)
-        import math
-        n = int((a1 - a0) / 5) + 1
-        pts = [V(0, 0, 0)] + [V(9 * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
-                                9 * math.sin(math.radians(a0 + (a1 - a0) * k / n)), 0)
-                              for k in range(n + 1)] + [V(0, 0, 0)]
-        return Part.Face(Part.makePolygon(pts))
-    bowl = ring(0, 0, ra - t, ra)
-    stem = Part.Face(Part.makePolygon([V(ra - t, -ra, 0), V(ra, -ra, 0), V(ra, ra, 0),
-                                       V(ra - t, ra, 0), V(ra - t, -ra, 0)]))
-    # foot: U below y = -ra whose legs match exactly the stem and the outer ring band
-    xi, xo = (ri ** 2 - ra ** 2) ** 0.5, ((ri + t) ** 2 - ra ** 2) ** 0.5
-    below = Part.Face(Part.makePolygon([V(-9, -ra, 0), V(9, -ra, 0), V(9, -9, 0),
-                                        V(-9, -9, 0), V(-9, -ra, 0)]))
-    foot = disc((ra - t + xo) / 2, -ra, (xo - ra + t) / 2).cut(
-        disc((ra + xi) / 2, -ra, (xi - ra) / 2)).common(below)
-    outer = ring(0, 0, ri, ri + t).cut(below.common(wedge(-90, 0)))   # opening: lower right
-    f = bowl.fuse([stem, foot, outer]).removeSplitter()
-    f.translate(V(cx, cy, 0))
-    return Part.Compound(f.Faces)
-
-
 def text_faces(txt, size):
     """Glyph faces with natural spacing, then each letter pushed right only as far as
     needed to leave LETTER_GAP of material to the previous ones (kerned pairs such as
@@ -141,8 +108,6 @@ def text_faces(txt, size):
     for c, ch in zip(txt, Part.makeWireString(txt, FONT_DIR, FONT, size, 0)):
         if ch:
             g = Part.Compound([Part.makeFace(ch, "Part::FaceMakerBullseye")])
-            if c == "@":                 # same place, printable geometry
-                g = at_sign(g.BoundBox.Center.x, g.BoundBox.Center.y)
             glyphs.append(g)
     for k in range(1, len(glyphs)):
         while True:
@@ -294,10 +259,9 @@ def make_base():
     cuts.append(text_front("L", 3.5, J1_X[2], 17.6, oy0))
     cuts.append(text_front("OUT", 3.5, J1_X[1], 22.0, oy0))
     cuts.append(box(J1_X[1] - 0.3, J1_X[1] + 0.3, oy0 - 0.2, oy0 + 0.5, 15.4, 19.8))
-    # rating and handle, centered on the flat face between the L entry and the corner boss.
+    # rating, centered on the flat face between the L entry and the corner boss.
     # Rating in capitals: the bowl of a lowercase "a" is too thin at any size that fits.
     cuts.append(text_front("110 VAC  MAX 10 A", 3.2, 41.2, 22.0, oy0))
-    cuts.append(text_front("@techmigue", 5.3, 41.2, 15.3, oy0))
     # bottom label
     s, bb = text_solid("Smart Rele", 7, 0.8, min_stroke=0.55)   # printed on the bed
     s.rotate(V(0, 0, 0), V(0, 1, 0), 180)        # readable when looking at the bottom face
