@@ -40,7 +40,7 @@ Also considered: the Mornsun LD03-23B05R2 (4 kVAC, but it needs a 1 A fuse, a 12
 | F1 | T1A 250 V | Unchanged | The IRM-03 has no internal fuse (its block diagram starts with the EMI filter), so the board's fuse is needed; see the fuse check below |
 | B.Cu GND pour | Reaches 1.2 mm from the top edge, under U3 pins 1–2 and next to D4 | **Starts at y = 98.6 mm between x = 128 and 137 mm** (5.6 mm from the top edge) | The surface path from U3 pin 1 (0.57 mm from the edge) around the board edge to the bottom-side pour was 3.34 mm, under the 5 mm reinforced creepage; see the edge path below |
 
-Unchanged: the board outline, slots and mounting holes (the enclosure fits as for `eu-230v/`), all design rules, RV1 07D471K, the mains-sense resistors, K1, U4, J1 and the firmware.
+Unchanged: the board outline, slots and mounting holes, all design rules, RV1 07D471K, the mains-sense resistors, K1, U4, J1 and the firmware.
 
 ## Components at 230 V
 
@@ -80,6 +80,10 @@ Copper geometry exported with KiCad 10.0.9 (all zones refilled, outlines approxi
 | PS1 pin 1 (L) ↔ pin 3 (N) | 3.28 mm | — | Module pins, 5.08 mm pitch |
 
 The other rows of the `eu-230v/` table (relay contacts, U3 across its body, U4, board edge) are unchanged; DRC checks them with the same rules.
+
+### Enclosure
+
+The board outline and mounting holes are those of `eu-230v/`, so the same enclosure is used, but the 37 × 24 mm module is larger than the HLK-PM01. Checked in plan view against the module body (37 × 24 × 15 mm, from Mean Well's drawing) and the courtyards of every part: the lid's top-band hold-down post was 0.43 mm from the module body and now sits between C11 and the ESP-12F, 3.8 mm from it (see [`enclosure/README.md`](../enclosure/README.md)). The module also stands 0.41 mm from the left PCB edge with its top at 23.7 mm, 0.2 mm above the lower edge of the lid skirt; the left skirt is now cut along the module. With both changes the lid and the base have zero interference volume with this board's STEP (KiCad 10.0.9 with the library models, FreeCAD 1.0.2), as with the 120 V and `eu-230v/` boards; the lid stop above PS1 leaves 0.51 mm over the module. Print the 230 VAC base, [`enclosure/stl/enclosure_base_230v.stl`](../enclosure/stl/enclosure_base_230v.stl), whose front reads "220-240 VAC / MAX 10 A", with the common lid.
 
 ### Edge path between the two sides
 

@@ -79,7 +79,7 @@ Annex V of the RED lists the content [2]. Mapping to the repository:
 | Annex V item [2] | In the repository today | Missing |
 |---|---|---|
 | (a) General description, external features, marking, firmware version, user and installation information | `eu-230v/README.md`, root README, `firmware/README.md`, `enclosure/README.md` | A 230 V user and installation manual in the language of the country of sale [1, Art. 10(8)], with the upstream ≤ 10 A breaker requirement, frequency band and maximum RF power; a marking drawing |
-| (b) Design and manufacturing drawings | `eu-230v/schematic.pdf`, KiCad project, Gerbers, BOM, CPL, enclosure STEP | Enclosure regenerated with the 230 V label (it still engraves `110 VAC MAX 10 A`) |
+| (b) Design and manufacturing drawings | `eu-230v/schematic.pdf`, KiCad project, Gerbers, BOM, CPL, enclosure STEP | 230 VAC base engraved `220-240 VAC / MAX 10 A` (`enclosure/stl/enclosure_base_230v.stl`) |
 | (c) Explanations to understand them | READMEs, `verification/` | — |
 | (d) Harmonised standards applied, and other solutions | — | Final list, with versions, after the laboratory review |
 | (e) EU declaration of conformity | — | To write after the tests |
@@ -132,7 +132,7 @@ Findings from reading `firmware/` on `main` (1.6.4), **not tested on a board**:
 ### 3. Enclosure
 
 - `enclosure/README.md` recommends PETG or ASA/ABS and notes that these common filaments are not self-extinguishing (not UL94 V-0), with flame-retardant materials as the correct practice for a permanent mains installation. Safety standards set glow-wire or flammability requirements for insulating parts that hold current-carrying connections; as an example of the kind of requirement, IEC 60335-1 (household appliances, not this product's standard) requires 850 °C glow-wire for such parts in unattended appliances above 0.2 A [24]. The figure for EN 60669-1/-2-1: **not verified**. A printed PETG or ASA enclosure is unlikely to pass without a certified flame-retardant material.
-- The engraved front label reads `110 VAC  MAX 10 A`; the 230 V enclosure needs its own label, plus the markings listed above.
+- The 230 VAC base (`enclosure/stl/enclosure_base_230v.stl`) engraves `220-240 VAC / MAX 10 A`; the markings listed above are still missing.
 - The enclosure's 1.5 mm vents (IP3X claim, not tested) and the strain relief would be checked against the chosen safety standard.
 
 ### 4. Radio module evidence

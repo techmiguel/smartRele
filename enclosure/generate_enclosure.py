@@ -26,9 +26,15 @@ try:
     OUT = os.path.dirname(os.path.abspath(__file__))
 except NameError:   # exec() from the FreeCAD console: repository root as working directory
     OUT = os.path.join(os.getcwd(), "enclosure")
-FONT_DIR = "C:/Windows/Fonts/"
-# Verdana Bold: designed for small sizes (wide sidebearings, open apertures).
-FONT = "verdanab.ttf"
+# DejaVu Sans Bold, kept in enclosure/fonts/ with its licence (free to redistribute), so that the
+# script gives the same labels on any computer.
+FONT_DIR = os.path.join(OUT, "fonts") + os.sep
+FONT = "DejaVuSans-Bold.ttf"
+# Mains version, from the environment: ENCLOSURE_MAINS=230 builds the enclosure for the 230 VAC
+# boards (eu-230v/, eu-230v-irm03/), with its own rating label and "_230v" in the output file
+# names; anything else builds the 110-120 VAC one. The two differ only in the front label.
+MAINS = "230" if os.environ.get("ENCLOSURE_MAINS", "").strip() == "230" else "110"
+SUFFIX = "_230v" if MAINS == "230" else ""
 # Engraved-text printability for a 0.4 mm nozzle (checked on every label, see check_text):
 LETTER_GAP = 0.85   # material between adjacent letters: two extrusion lines
 MIN_GAP = 0.45      # material inside a glyph (counters, apertures, i dot): one line
@@ -99,40 +105,6 @@ def outline(z0, z1, fillet=1.0):
     return fuse([b] + [cyl(x, y, BOSS_R, z0, z1) for x, y in BOSSES])
 
 
-def at_sign(cx, cy):
-    """Printable "@" (~5.6 mm): no system font has one at this size, the arms of the
-    spiral end up < 0.3 mm apart. 0.65 mm strokes, >= 0.6 mm of material between them."""
-    t, ra = 0.65, 1.2                    # stroke, bowl outer radius
-    ri = (ra ** 2 + (ra + 0.6) ** 2) ** 0.5   # outer ring inner radius: 0.6 mm to the stem ends
-
-    def disc(x, y, r):
-        return Part.Face(Part.Wire(Part.makeCircle(r, V(x, y, 0))))
-
-    def ring(x, y, r0, r1):
-        return disc(x, y, r1).cut(disc(x, y, r0))
-
-    def wedge(a0, a1):                   # angular sector a0 -> a1 (degrees, CCW)
-        import math
-        n = int((a1 - a0) / 5) + 1
-        pts = [V(0, 0, 0)] + [V(9 * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
-                                9 * math.sin(math.radians(a0 + (a1 - a0) * k / n)), 0)
-                              for k in range(n + 1)] + [V(0, 0, 0)]
-        return Part.Face(Part.makePolygon(pts))
-    bowl = ring(0, 0, ra - t, ra)
-    stem = Part.Face(Part.makePolygon([V(ra - t, -ra, 0), V(ra, -ra, 0), V(ra, ra, 0),
-                                       V(ra - t, ra, 0), V(ra - t, -ra, 0)]))
-    # foot: U below y = -ra whose legs match exactly the stem and the outer ring band
-    xi, xo = (ri ** 2 - ra ** 2) ** 0.5, ((ri + t) ** 2 - ra ** 2) ** 0.5
-    below = Part.Face(Part.makePolygon([V(-9, -ra, 0), V(9, -ra, 0), V(9, -9, 0),
-                                        V(-9, -9, 0), V(-9, -ra, 0)]))
-    foot = disc((ra - t + xo) / 2, -ra, (xo - ra + t) / 2).cut(
-        disc((ra + xi) / 2, -ra, (xi - ra) / 2)).common(below)
-    outer = ring(0, 0, ri, ri + t).cut(below.common(wedge(-90, 0)))   # opening: lower right
-    f = bowl.fuse([stem, foot, outer]).removeSplitter()
-    f.translate(V(cx, cy, 0))
-    return Part.Compound(f.Faces)
-
-
 def text_faces(txt, size):
     """Glyph faces with natural spacing, then each letter pushed right only as far as
     needed to leave LETTER_GAP of material to the previous ones (kerned pairs such as
@@ -141,8 +113,6 @@ def text_faces(txt, size):
     for c, ch in zip(txt, Part.makeWireString(txt, FONT_DIR, FONT, size, 0)):
         if ch:
             g = Part.Compound([Part.makeFace(ch, "Part::FaceMakerBullseye")])
-            if c == "@":                 # same place, printable geometry
-                g = at_sign(g.BoundBox.Center.x, g.BoundBox.Center.y)
             glyphs.append(g)
     for k in range(1, len(glyphs)):
         while True:
@@ -294,10 +264,14 @@ def make_base():
     cuts.append(text_front("L", 3.5, J1_X[2], 17.6, oy0))
     cuts.append(text_front("OUT", 3.5, J1_X[1], 22.0, oy0))
     cuts.append(box(J1_X[1] - 0.3, J1_X[1] + 0.3, oy0 - 0.2, oy0 + 0.5, 15.4, 19.8))
-    # rating and handle, centered on the flat face between the L entry and the corner boss.
+    # rating, centered on the flat face between the L entry and the corner boss.
     # Rating in capitals: the bowl of a lowercase "a" is too thin at any size that fits.
-    cuts.append(text_front("110 VAC  MAX 10 A", 3.2, 41.2, 22.0, oy0))
-    cuts.append(text_front("@techmigue", 5.3, 41.2, 15.3, oy0))
+    # 10 A is the load limit of the copper (relay 16 A and J1 18 A at 250 VAC) on both versions.
+    if MAINS == "230":
+        cuts.append(text_front("220-240 VAC", 3.2, 41.2, 22.0, oy0))
+        cuts.append(text_front("MAX 10 A", 3.2, 41.2, 17.6, oy0))
+    else:
+        cuts.append(text_front("110 VAC  MAX 10 A", 3.2, 41.2, 22.0, oy0))
     # bottom label
     s, bb = text_solid("Smart Rele", 7, 0.8, min_stroke=0.55)   # printed on the bed
     s.rotate(V(0, 0, 0), V(0, 1, 0), 180)        # readable when looking at the bottom face
@@ -328,10 +302,18 @@ def make_lid():
     skirt = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, Z_LID - 2.5, Z_LID + 0.1).cut(
         box(cx0 + FIT + 1.2, cx1 - FIT - 1.2, cy0 + FIT + 1.2, cy1 - FIT - 1.2, Z_LID - 3, Z_LID + 1))
     skirt = skirt.cut(fuse([cyl(x, y, BOSS_R + 0.3, Z_LID - 3, Z_LID + 1) for x, y in BOSSES]))
+    # The Mean Well IRM-03-5 of eu-230v-irm03/ (37 x 24 x 15 mm) sits 0.41 mm from the left PCB edge
+    # with its top at Z 23.7, above the skirt's lower edge (Z 23.5): the left skirt is cut along the
+    # module's 24 mm side (Y 31.61-55.61 in this frame) plus 1 mm each way. The other three sides
+    # still centre the lid.
+    skirt = skirt.cut(box(cx0 - 1, cx0 + FIT + 1.2 + 0.5, 30.6, 56.6, Z_LID - 3, Z_LID + 1))
     adds.append(skirt)
     # PCB hold-down posts (0.2 mm above the top face), in component-free areas
     inner = box(cx0 + FIT, cx1 - FIT, cy0 + FIT, cy1 - FIT, 0, Z_LID + 0.1)
-    for x, y, d in [(1.2, 24.5, 3.0), (39.0, 56.3, 2.6), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
+    # The top-band post sits between C11 and the ESP-12F (was at (39.0, 56.3), 2.6 mm, 0.43 mm from
+    # the body of the Mean Well IRM-03-5 of eu-230v-irm03/): 3.8 mm from that body, and at least
+    # 0.21 mm from every courtyard of the 120 V, eu-230v and eu-230v-irm03 boards.
+    for x, y, d in [(1.2, 24.5, 3.0), (42.1, 57.4, 2.4), (42.5, 7.0, 3.0), (65.6, 36.3, 2.4)]:
         post = cyl(x, y, d / 2, Z_TOP + 0.2, Z_LID + 0.1).fuse(
             cone(x, y, d / 2, d / 2 + 1.5, Z_LID - 1.5, Z_LID + 0.1))           # reinforced root
         adds.append(post.common(inner))
@@ -374,7 +356,8 @@ def print_pose(shape, flip):
 
 def export(objs, pcb_step=None):
     import Mesh, MeshPart
-    poses = {"Base": False, "Lid": True}
+    # The lid is the same for both versions: the 230 VAC build writes only its own base.
+    poses = {"Base": False} if MAINS == "230" else {"Base": False, "Lid": True}
     stl_dir = os.path.join(OUT, "stl")
     os.makedirs(stl_dir, exist_ok=True)
     for k, flip in poses.items():
@@ -389,9 +372,9 @@ def export(objs, pcb_step=None):
         else:
             raise RuntimeError("invalid mesh: " + k)
         print(k, "STL with %.2f mm deflection, %d facets" % (ld, m.CountFacets))
-        m.write(os.path.join(stl_dir, "enclosure_%s.stl" % k.lower()))
-    Part.Compound([objs[k].Shape for k in poses]).exportStep(
-        os.path.join(OUT, "enclosure_rele-esp12f_assembly.step"))
+        m.write(os.path.join(stl_dir, "enclosure_%s%s.stl" % (k.lower(), SUFFIX)))
+    Part.Compound([objs[k].Shape for k in ("Base", "Lid")]).exportStep(
+        os.path.join(OUT, "enclosure_rele-esp12f%s_assembly.step" % SUFFIX))
 
 
 # ---------------------------------------------------------------- document
@@ -408,13 +391,13 @@ def build():
         o.Shape = s
         objs[k] = o
     # assembled PCB as a fit reference (not exported)
-    pcb_step = os.path.join(OUT, "rele-esp12f_pcb.step")
+    pcb_step = os.path.join(OUT, "rele-esp12f-230v-irm03_pcb.step" if MAINS == "230" else "rele-esp12f_pcb.step")
     if os.path.exists(pcb_step):
         pcb = Part.read(pcb_step)
         pcb.translate(V(0, 0, Z_PCB))
         doc.addObject("Part::Feature", "PCB_reference").Shape = pcb
     doc.recompute()
-    doc.saveAs(os.path.join(OUT, "enclosure_rele-esp12f.FCStd"))
+    doc.saveAs(os.path.join(OUT, "enclosure_rele-esp12f%s.FCStd" % SUFFIX))
     return doc, objs
 
 

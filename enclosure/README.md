@@ -15,9 +15,12 @@ Two-part enclosure: base and screwed lid. Designed in FreeCAD from the real 3D m
 | File | Contents |
 |---|---|
 | `stl/enclosure_base.stl` | Base, already oriented for printing (floor on the bed). |
-| `stl/enclosure_lid.stl` | Lid, already flipped (top face on the bed). |
+| `stl/enclosure_lid.stl` | Lid, already flipped (top face on the bed). The same lid for both versions. |
+| `stl/enclosure_base_230v.stl` | Base for the 230 VAC boards ([`eu-230v/`](../eu-230v/), [`eu-230v-irm03/`](../eu-230v-irm03/)): the same base with the front label "220-240 VAC / MAX 10 A". |
 | `enclosure_rele-esp12f.FCStd` | FreeCAD document with the parts in assembly position and the reference PCB. |
 | `enclosure_rele-esp12f_assembly.step` | Base and lid in assembly position, without the PCB. |
+| `enclosure_rele-esp12f_230v.FCStd`, `enclosure_rele-esp12f_230v_assembly.step` | The same for the 230 VAC version, with the `eu-230v-irm03/` board as the reference PCB. |
+| `rele-esp12f-230v-irm03_pcb.step` | Assembled `eu-230v-irm03/` board exported from KiCad, the reference PCB of the 230 VAC version. |
 | `rele-esp12f_pcb.step` | Assembled PCB exported from KiCad. Used to check the fit. |
 | `generate_enclosure.py` | Parametric script that generates all of the above. |
 | `img/` | Renders: closed, open with PCB, front, top, bottom and lid inside. |
@@ -28,6 +31,13 @@ kicad-cli pcb export step --subst-models --force --user-origin 100x156.5mm -o en
 ```
 ```bash
 freecadcmd enclosure/generate_enclosure.py
+```
+For the 230 VAC version, export its board and set `ENCLOSURE_MAINS=230` (in PowerShell: `$env:ENCLOSURE_MAINS="230"` before the command, and `Remove-Item Env:ENCLOSURE_MAINS` afterwards):
+```bash
+kicad-cli pcb export step --subst-models --force --user-origin 100x156.5mm -o enclosure/rele-esp12f-230v-irm03_pcb.step eu-230v-irm03/rele-esp12f-230v-irm03.kicad_pcb
+```
+```bash
+ENCLOSURE_MAINS=230 freecadcmd enclosure/generate_enclosure.py
 ```
 It can also be run from the FreeCAD Python console (with the repository root as the working directory): `exec(open(r"enclosure/generate_enclosure.py", encoding="utf-8").read())`.
 
@@ -41,7 +51,7 @@ It can also be run from the FreeCAD Python console (with the repository root as 
 - **Measured fit, not estimated.** Every dimension comes from the STEP exported by KiCad. The script checks the intersection of each part with the 103 solids of the assembled PCB (v3.2 board): the interference volume is **0**. J3 has no 3D model in the library, so it was checked by hand: its pins reach about 17 mm and the lid starts at 23.5 mm (skirt).
 - **PCB retention.** The board only has two mounting holes (MH1 and MH2), both in the bottom-right corner. With only two screws the board could rotate or lift on the mains side. Therefore:
   - Below, it rests on a 1.5 mm perimeter ledge (supporting 1.2 mm of the board edge), on the M2 standoffs of MH1/MH2 and on two pillars located right under SW1 and SW2, so the board does not flex when they are pressed with the lid removed.
-  - Above, four lid posts come down to 0.2 mm from the PCB in component-free areas: left edge between J1 and PS1, top band between C5 and C11, bottom edge right of U4 and right edge next to SW1. Two more stops sit 0.5 mm above PS1 and K1. Even if the screws loosen, the board cannot move more than 0.2 mm.
+  - Above, four lid posts come down to 0.2 mm from the PCB in component-free areas: left edge between J1 and PS1, top band between C11 and the ESP-12F, bottom edge right of U4 and right edge next to SW1. The top-band post (Ø2.4 mm) was moved there from between C5 and C11 so that it also clears the larger Mean Well IRM-03-5 of [`eu-230v-irm03/`](../eu-230v-irm03/) (3.8 mm from its body; it was 0.43 mm); it keeps at least 0.21 mm from every courtyard of the three boards. The IRM-03-5 also stands 0.41 mm from the left PCB edge with its top 0.2 mm above the lower edge of the lid skirt, so the left skirt is cut along the module (26 mm); the other three sides still centre the lid. With these two changes the lid and the base have zero interference volume with the STEP of each board (120 V, `eu-230v/`, `eu-230v-irm03/`, exported with KiCad 10.0.9 and the library models, checked in FreeCAD 1.0.2); the closest the lid comes to any part is 0.47 mm, and 0.51 mm above the IRM-03-5. Two more stops sit 0.5 mm above PS1 and K1. Even if the screws loosen, the board cannot move more than 0.2 mm.
   - Metal screws only go through MH1/MH2. These holes are in the low-voltage zone, as required by the PCB README.
 - **Screwed lid (4 × M3), not snap-fit.** On mains equipment, opening the enclosure must require a tool. The screw bosses are outside the PCB outline, 0.64 mm from its rounded corners. A 2.5 mm skirt centers the lid on the base. The screw heads sit on top of the Ø6.6 mm corner lobes: a head recess (Ø6.2 mm) would leave a 0.2 mm wall, thinner than a 0.44 mm nozzle can print.
 - **Mains entry.** Three Ø3.8 mm holes with an outer countersink, aligned with the J1 wire entries. They were measured on the 3D model: center 5.1 mm above the PCB bottom face and 5.08 mm pitch. They are labeled N · OUT · L, matching the terminal block. In front there is an apron with two slots for a cable tie that provides strain relief: pulling the cable must never reach the terminal block.
@@ -55,7 +65,7 @@ It can also be run from the FreeCAD Python console (with the repository root as 
 
 ## Labels (engraved 0.5–0.6 mm deep)
 - Lid: only RELAY and WiFi, next to their LEDs.
-- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, on two lines, "110 VAC  MAX 10 A" and "@techmigue".
+- Front: N and L just above their cables; OUT one row higher, with an engraved leader down to the middle cable (at a printable size it does not fit in the 5.08 mm pitch between N and L). To the right, "110 VAC  MAX 10 A" on the 110–120 VAC version, and "220-240 VAC" over "MAX 10 A" on the 230 VAC version. 10 A is the load limit of the board's copper on both (relay 16 A and J1 18 A at 250 VAC).
 - Bottom: "Smart Rele" (product name), readable when the enclosure is turned over sideways.
 
 Every label is sized for a 0.4 mm nozzle, and the script refuses to build if any of them breaks these rules:
@@ -66,7 +76,7 @@ Every label is sized for a 0.4 mm nozzle, and the script refuses to build if any
 | Material inside a letter (counters, the gap of the "e", the dot of the "i") | 0.45 mm | One extrusion line; anything thinner is skipped by the slicer and the letter fills in. |
 | Engraved stroke width | 0.45 mm (walls), 0.55 mm (faces printed on the bed) | Elephant's foot narrows the first layers. |
 
-The font is Verdana Bold, designed for small sizes. None of the fonts tested (Verdana, Tahoma, Arial, Segoe UI, Consolas, DejaVu) has a printable "@" at this size, so the "@" is drawn from primitives (0.65 mm strokes, ≥ 0.6 mm gaps). The rating is in capitals because the bowl of a lowercase "a" is thinner than 0.45 mm at any size that fits.
+The font is DejaVu Sans Bold, kept in [`fonts/`](fonts/) with its licence ([`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt)) so that the script builds the same labels on any computer. The rating is in capitals because the bowl of a lowercase "a" is thinner than 0.45 mm at any size that fits.
 
 ## Printing
 - **Material: PETG or ASA/ABS.** Not PLA: inside the enclosure, PS1 and the relay coil (~0.5 W) produce heat, and PLA deforms from about 55 °C.
