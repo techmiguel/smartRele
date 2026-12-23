@@ -13289,7 +13289,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "EL817S1(C)(TU)-F"
+		(property "Value" "EL817S1(C)(TU)-FV"
 			(at 199.644 134.112 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13311,7 +13311,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2912100.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C470884.html"
 			(at 214.63 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -13333,7 +13333,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2912100"
+		(property "LCSC" "C470884"
 			(at 214.63 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -13344,7 +13344,7 @@
 				)
 			)
 		)
-		(property "MPN" "EL817S1(C)(TU)-F"
+		(property "MPN" "EL817S1(C)(TU)-FV"
 			(at 214.63 125.73 0)
 			(hide yes)
 			(show_name no)

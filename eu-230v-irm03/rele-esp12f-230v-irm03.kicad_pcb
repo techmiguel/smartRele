@@ -7080,7 +7080,7 @@
 				)
 			)
 		)
-		(property "Value" "EL817S1(C)(TU)-F"
+		(property "Value" "EL817S1(C)(TU)-FV"
 			(at 0 3.6 180)
 			(layer "F.Fab")
 			(uuid "62d95f2f-d1c4-44ae-bbcc-002161e00497")
@@ -7091,7 +7091,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2912100.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C470884.html"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -7125,7 +7125,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2912100"
+		(property "LCSC" "C470884"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -7137,7 +7137,7 @@
 				)
 			)
 		)
-		(property "MPN" "EL817S1(C)(TU)-F"
+		(property "MPN" "EL817S1(C)(TU)-FV"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)

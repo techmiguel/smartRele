@@ -4,6 +4,9 @@ All notable hardware revisions are documented here, together with the engineerin
 
 ## [v3.2-230V-IRM] — 2026-12-21
 
+### VDE optocoupler (2026-12-23)
+- **U3 is now the EL817S1(C)(TU)-FV** (LCSC C470884) instead of the EL817S1(C)(TU)-F (C2912100). U3 bridges the reinforced mains ↔ low-voltage barrier, and the `V` suffix is Everlight's VDE-approved option; lead form, CTR rank C, tape and lead frame are unchanged. Schematic, PCB fields, BOM, `schematic.pdf` and `verification/pcb/pins.yaml` updated; the Gerbers, drill files and CPL are unchanged (regenerated Gerbers match apart from their dates). ERC and DRC 0 errors, kicad-verify 0.9.0 `fab` gate passes. [`eu-230v/`](eu-230v/) keeps the EL817S1(C)(TU)-F.
+
 ### Enclosure lid post (2026-12-22)
 - **Top-band hold-down post of the lid moved** from (39.0, 56.3), Ø2.6 mm, to (42.1, 57.4), Ø2.4 mm, between C11 and the ESP-12F (`enclosure/generate_enclosure.py`). The old post was 0.43 mm from the body of the IRM-03-5; the new one is 3.8 mm from it and at least 0.21 mm from every courtyard of the 120 V, `eu-230v/` and `eu-230v-irm03/` boards.
 - **Left lid skirt cut along the IRM-03-5**: the module stands 0.41 mm from the PCB edge and its top (23.7 mm) reached 0.2 mm into the skirt, a collision found with the board's STEP in FreeCAD. Lid and base now have zero interference volume with the STEP of all three boards; the lid comes no closer than 0.47 mm to any part.

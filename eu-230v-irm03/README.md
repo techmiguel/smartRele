@@ -39,6 +39,7 @@ Also considered: the Mornsun LD03-23B05R2 (4 kVAC, but it needs a 1 A fuse, a 12
 | Silkscreen | `v3.2-230V` | `v3.2-230V-IRM` | — |
 | F1 | T1A 250 V | Unchanged | The IRM-03 has no internal fuse (its block diagram starts with the EMI filter), so the board's fuse is needed; see the fuse check below |
 | B.Cu GND pour | Reaches 1.2 mm from the top edge, under U3 pins 1–2 and next to D4 | **Starts at y = 98.6 mm between x = 128 and 137 mm** (5.6 mm from the top edge) | The surface path from U3 pin 1 (0.57 mm from the edge) around the board edge to the bottom-side pour was 3.34 mm, under the 5 mm reinforced creepage; see the edge path below |
+| U3 | EL817S1(C)(TU)-F (C2912100) | **EL817S1(C)(TU)-FV** (Everlight, LCSC C470884) | U3 bridges the reinforced mains ↔ low-voltage barrier. The `V` suffix is Everlight's VDE-approved option (approval No. 132249 in the EL817 datasheet, which does not name the standard); lead form S1, CTR rank C, tape TU and lead frame (`F`) are the same, so the footprint, the layout and the Gerbers do not change |
 
 Unchanged: the board outline, slots and mounting holes, all design rules, RV1 07D471K, the mains-sense resistors, K1, U4, J1 and the firmware.
 
@@ -140,4 +141,5 @@ With 230 VAC applied through an isolation transformer and the enclosure open, an
 - **CPL rotation of PS1**, checked in JLCPCB's preview when ordering.
 - **Bench check of C1** on the first board.
 - **Cost.** About 2.2 USD more per board than the HLK-PM01, plus the extended-part fee at JLCPCB.
+- **U3 stock.** LCSC listed 1,340 EL817S1(C)(TU)-FV (C470884, page copy of 2026-11-04) and JLCPCB offers it for SMT assembly; whether JLCPCB counts it as a basic or an extended part was not shown. Check both when ordering.
 - The open points of [`eu-230v/README.md`](../eu-230v/README.md#open-points-before-an-order) other than the HLK-PM01 still apply (resistor overload rating, CTR at low current, not built, no renders).
